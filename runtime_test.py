@@ -173,6 +173,27 @@ async def main():
           return {n: boxes.length, bad: bad};
         }""")
         ok(overlap["n"] >= 12 and overlap["bad"] == [], f"1920 Fit etiketleri çakışmıyor n={overlap['n']} {overlap['bad'][:6]}")
+        def label_gap(a):
+            px, py = a["x"], a["y"]
+            dx = 0 if a["left"] <= px <= a["right"] else (a["left"] - px if px < a["left"] else px - a["right"])
+            dy = 0 if a["top"] <= py <= a["bottom"] else (a["top"] - py if py < a["top"] else py - a["bottom"])
+            return (dx * dx + dy * dy) ** 0.5
+        def far_labels(anchors):
+            return [f"{a['id']} {label_gap(a):.0f}px" for a in anchors if label_gap(a) > 24]
+        def clipped_labels(anchors, w, h):
+            return [a["text"] for a in anchors if a["left"] < -1 or a["top"] < -1 or a["right"] > w + 1 or a["bottom"] > h + 1]
+        anchors = await perf_pg.evaluate("() => window.__org.labelAnchors()")
+        ok(far_labels(anchors) == [], f"1920 etiket düğümüne 24 px içinde {far_labels(anchors)[:6]}")
+        ok(clipped_labels(anchors, 1920, 1080) == [], f"1920 etiket ekran kenarında kesilmez {clipped_labels(anchors, 1920, 1080)[:4]}")
+        center = await perf_pg.evaluate("""() => {
+          const frame = window.__org.visibleFrame();
+          const discs = window.__org.nodeDiscs();
+          let minX = 1e9, maxX = -1e9;
+          discs.forEach(d => { minX = Math.min(minX, d.x); maxX = Math.max(maxX, d.x); });
+          const left = minX - frame.left, right = frame.right - maxX;
+          return {left, right, width: frame.width, diff: Math.abs(left - right) / frame.width};
+        }""")
+        ok(center["diff"] < 0.10, f"1920 Fit yatay boşluklar dengeli {center['diff']:.3f} sol {center['left']:.0f} sağ {center['right']:.0f}")
         discs1920 = await perf_pg.evaluate("() => window.__org.nodeDiscs()")
         def disc_hits(discs):
             hits = []
@@ -226,6 +247,9 @@ async def main():
           return {ratio: (maxX - minX) / frame.width, discs};
         }""")
         ok(cover["ratio"] >= 0.70, f"390 Fit düğüm kutusu görünür genişliğin en az %70'i {cover['ratio']:.3f}")
+        anchors390 = await mob.evaluate("() => window.__org.labelAnchors()")
+        ok(far_labels(anchors390) == [], f"390 etiket düğümüne 24 px içinde {far_labels(anchors390)[:6]}")
+        ok(clipped_labels(anchors390, 390, 844) == [], f"390 etiket ekran kenarında kesilmez {clipped_labels(anchors390, 390, 844)[:4]}")
         hit390 = disc_hits(cover["discs"])
         ok(hit390 == [], f"390 Fit düğüm diskleri kesişmiyor {hit390[:6]}")
         await mob.close()
@@ -245,6 +269,9 @@ async def main():
         }""")
         ok(close["maxR"] <= close["cap"] and close["cap"] == 48, f"yakın düğüm yarıçapı tavanı {close['maxR']:.1f}")
         ok(close["labels"] == [], f"yakın etiketler sol paneli örtmez {close['labels'][:4]}")
+        zoom_anchors = await zoom_pg.evaluate("() => window.__org.labelAnchors()")
+        ok(clipped_labels(zoom_anchors, 1920, 1080) == [], f"yakın etiket ekran kenarında kesilmez {clipped_labels(zoom_anchors, 1920, 1080)[:4]}")
+        ok(far_labels(zoom_anchors) == [], f"yakın etiket düğümüne 24 px içinde {far_labels(zoom_anchors)[:4]}")
         await zoom_pg.close()
         await pg.close()
 

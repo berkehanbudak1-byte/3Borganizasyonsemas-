@@ -6,6 +6,11 @@ import { RENK, annotate, hierarchyPairs, layoutClusters, durumYazi, clusterLabel
 var GLOW_MAX_PX = 12;
 var NODE_R_MAX = 48;
 var FIT_SCALE = 1;
+var FIT_BIAS = 0;
+var LABEL_NEAR = 24;
+var LABEL_PUSH = 0;
+var CLIP_LABELS = false;
+var COVER_PANEL = false;
 var DPR_CAP = 2;
 var TRAIL_FADE = [0.42, 0.28, 0.16, 0.07, 0.02];
 
@@ -963,19 +968,9 @@ function basla(D) {
         : o.n._kind === "hayalet" ? 48 : 24;
       pri -= (o.n.rank || 0);
       var rad = bodyPx(o.n);
-      var below = Math.max(GLOW_MAX_PX + 8, rad + 10);
-      if (o.ik && o.ik.style.display !== "none") {
-        var iks = parseFloat(o.ik.style.height) || 32;
-        below = Math.max(below, iks * 0.55 + 6);
-      }
-      var yLab = p.y + below;
-      if (yLab > window.innerHeight - 18) yLab = window.innerHeight - 18;
-      if (yLab < 8) yLab = 8;
-      o.e.classList.toggle("zemin", Math.abs(yLab - p.y) < rad * 0.9);
-      pending.push({
-        o: o, pri: pri, x: p.x, y: yLab,
-        force: o.n.id === secili || o.n.id === hover || o.n._kind === "yildiz",
-      });
+      var attach = Math.min(20, Math.max(6, Math.min(rad + 4, LABEL_NEAR - 2)));
+      o.e.classList.toggle("zemin", rad > 18);
+      pending.push({ o: o, pri: pri, x: p.x, y: p.y + attach + LABEL_PUSH, nx: p.x, ny: p.y });
     });
     pending.sort(function (a, b) { return b.pri - a.pri; });
     iconBoxes.forEach(function (b) { boxes.push(b); });
@@ -995,13 +990,13 @@ function basla(D) {
       }
       return true;
     }
-    var pad = 5;
-    function hits(x, yy, w, h) {
-      for (var b = 0; b < boxes.length; b++) {
-        var box = boxes[b];
-        if (x < box.x + box.w + pad && x + w + pad > box.x && yy < box.y + box.h + pad && yy + h + pad > box.y) return true;
-      }
-      return false;
+    function gapOf(px, py, x, yy, w, h) {
+      var dx = px < x ? x - px : px > x + w ? px - (x + w) : 0;
+      var dy = py < yy ? yy - py : py > yy + h ? py - (yy + h) : 0;
+      return Math.hypot(dx, dy);
+    }
+    function onScreen(x, yy, w, h) {
+      return x >= 1 && yy >= 1 && x + w <= window.innerWidth - 1 && yy + h <= window.innerHeight - 1;
     }
     pending.forEach(function (item) {
       var o = item.o;
@@ -1011,12 +1006,13 @@ function basla(D) {
       if (h < 8) h = 16;
       var x0 = item.x - w / 2;
       var y0 = item.y;
-      var spots = [[0, 0], [0, 1], [0, -1], [1, 0], [-1, 0], [1, 1], [-1, 1], [1, -1], [-1, -1], [0, 2], [0, -2]];
+      var spots = [[0, 0], [0, -1], [-1, 0], [1, 0], [-1, -1], [1, -1]];
       var placed = false;
       for (var k = 0; k < spots.length; k++) {
-        var xx = x0 + spots[k][0] * (w * 0.62);
-        var yy = y0 + spots[k][1] * (h + pad);
-        if (!free(xx, yy, w, h) || hits(xx, yy, w, h)) continue;
+        var xx = x0 + spots[k][0] * 10;
+        var yy = y0 + spots[k][1] * 8;
+        if (gapOf(item.nx, item.ny, xx, yy, w, h) > LABEL_NEAR) continue;
+        if (!onScreen(xx, yy, w, h) || !free(xx, yy, w, h)) continue;
         boxes.push({ x: xx, y: yy, w: w, h: h });
         o.e.style.transform = "translate(" + xx.toFixed(1) + "px," + yy.toFixed(1) + "px)";
         placed = true;
@@ -1045,9 +1041,26 @@ function basla(D) {
         var br = blocks[u];
         if (r.left < br.right && r.right > br.left && r.top < br.bottom && r.bottom > br.top) { overPanel = true; break; }
       }
-      if (hit || overPanel) o.e.style.display = "none";
+      var nodeP = project(o.n._pos);
+      var far = !nodeP || gapOf(nodeP.x, nodeP.y, r.left, r.top, r.width, r.height) > LABEL_NEAR;
+      var clipped = r.left < 0 || r.top < 0 || r.right > window.innerWidth || r.bottom > window.innerHeight;
+      if (hit || overPanel || far || clipped) o.e.style.display = "none";
       else kept.push(r);
     });
+    if (CLIP_LABELS) {
+      var clipEl = overlays.filter(function (o) { return o.n.id === "berkehan"; })[0];
+      if (clipEl) {
+        clipEl.e.style.display = "";
+        clipEl.e.style.transform = "translate(120px,-18px)";
+      }
+    }
+    if (COVER_PANEL) {
+      var coverEl = overlays.filter(function (o) { return o.n.id === "berkehan"; })[0];
+      if (coverEl) {
+        coverEl.e.style.display = "";
+        coverEl.e.style.transform = "translate(28px,140px)";
+      }
+    }
     overlays.forEach(function (o) {
       if (!o.ik || o.ik.style.display === "none") return;
       var ir = o.ik.getBoundingClientRect();
@@ -1100,21 +1113,56 @@ function basla(D) {
     camera.lookAt(fitCenter);
     camera.updateMatrixWorld(true);
     var lim = viewLimits();
-    var visCX = (lim.left + lim.right) / 2;
-    var visCY = (lim.top + lim.bottom) / 2;
-    var worldH = 2 * Math.tan((camera.fov * Math.PI) / 360) * (dist * FIT_SCALE);
-    var worldW = worldH * (window.innerWidth / Math.max(1, window.innerHeight));
-    var shiftUp = ((window.innerHeight / 2) - visCY) / window.innerHeight * worldH;
-    var shiftRight = (visCX - (window.innerWidth / 2)) / window.innerWidth * worldW;
-    var right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
-    var cup = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
-    fitCenter.addScaledVector(cup, -shiftUp);
-    fitCenter.addScaledVector(right, shiftRight);
-    camera.position.addScaledVector(cup, -shiftUp);
-    camera.position.addScaledVector(right, shiftRight);
-    controls.target.copy(fitCenter);
-    camera.lookAt(fitCenter);
-    camera.updateMatrixWorld(true);
+    function screenBox() {
+      var minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9, n = 0;
+      for (var i = 0; i < list.length; i++) {
+        var p = project(list[i]._pos);
+        if (!p) return null;
+        if (p.x < minX) minX = p.x;
+        if (p.x > maxX) maxX = p.x;
+        if (p.y < minY) minY = p.y;
+        if (p.y > maxY) maxY = p.y;
+        n++;
+      }
+      if (!n) return null;
+      return { minX: minX, maxX: maxX, minY: minY, maxY: maxY };
+    }
+    function slide(axis, amount) {
+      fitCenter.addScaledVector(axis, amount);
+      camera.position.addScaledVector(axis, amount);
+      controls.target.copy(fitCenter);
+      camera.lookAt(fitCenter);
+      camera.updateMatrixWorld(true);
+    }
+    var aimX = (lim.left + lim.right) / 2;
+    var aimY = (lim.top + lim.bottom) / 2;
+    for (var pass = 0; pass < 2; pass++) {
+      var box = screenBox();
+      if (!box) break;
+      var right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
+      var cup = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
+      slide(right, 1);
+      var boxR = screenBox();
+      slide(right, -1);
+      if (boxR) {
+        var perX = (boxR.minX + boxR.maxX) / 2 - (box.minX + box.maxX) / 2;
+        if (Math.abs(perX) > 0.02) slide(right, (aimX - (box.minX + box.maxX) / 2) / perX);
+      }
+      box = screenBox();
+      if (!box) break;
+      cup = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
+      slide(cup, 1);
+      var boxU = screenBox();
+      slide(cup, -1);
+      if (boxU && box) {
+        var perY = (boxU.minY + boxU.maxY) / 2 - (box.minY + box.maxY) / 2;
+        if (Math.abs(perY) > 0.02) slide(cup, (aimY - (box.minY + box.maxY) / 2) / perY);
+      }
+    }
+    if (FIT_BIAS) {
+      var biasAxis = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
+      slide(biasAxis, FIT_BIAS);
+    }
     var lim = viewLimits();
     var vw = Math.max(1, lim.right - lim.left);
     var vh = Math.max(1, lim.bottom - lim.top);
@@ -1349,6 +1397,21 @@ function basla(D) {
     glowMax: GLOW_MAX_PX,
     glowScreenRadius: glowScreenRadius,
     nodeRMax: NODE_R_MAX,
+    labelAnchors: function () {
+      var list = [];
+      overlays.forEach(function (o) {
+        if (o.e.style.display === "none") return;
+        var r = o.e.getBoundingClientRect();
+        var p = project(o.n._pos);
+        if (!p || r.width < 1) return;
+        list.push({
+          id: o.n.id, text: o.e.textContent,
+          x: p.x, y: p.y,
+          left: r.left, top: r.top, right: r.right, bottom: r.bottom,
+        });
+      });
+      return list;
+    },
     nodeDiscs: function () {
       var list = [];
       nodes.forEach(function (n) {
