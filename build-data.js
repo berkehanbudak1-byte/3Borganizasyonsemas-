@@ -151,7 +151,7 @@ if (!byId.has("rex")) warnings.push("Rex koltuğu kaynakta yok.");
 
 for (const n of nodes) delete n._rapor;
 const data = {
-  meta: { ...S.meta, uretimTarihi: new Date().toISOString().slice(0, 10), kaynakDosya: "kadro-v3.2" },
+  meta: { ...S.meta, uretimTarihi: new Date().toISOString().slice(0, 10), kaynakDosya: "kadro-v3.3" },
   layers: S.layers, lines: S.lines, branches: S.branches, rankStep: S.rankStep,
   hatlarArasi, nodes, links,
 };

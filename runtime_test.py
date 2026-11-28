@@ -57,7 +57,7 @@ async def main():
         ok(eski not in body, "ekran metninde eski depo adı yok")
         ok("Hiçbir onay adımı atlanamaz; Validatör ve Berkehan onayı dahil." in body, "onay cümlesi görünür")
         ok(await pg.inner_text("#baslik") == "RegSpawn Dernek + AŞ", "başlık RegSpawn Dernek + AŞ")
-        ok(await pg.inner_text("#altbaslik") == "3B organizasyon şeması · v3.2 kadro", "alt başlık v3.2 kadro")
+        ok(await pg.inner_text("#altbaslik") == "3B organizasyon şeması · v3.3 kadro", "alt başlık v3.3 kadro")
         by = {n["id"]: n for n in D["nodes"]}
         expected = sorted(f"{n['raporId']}|{n['id']}" for n in D["nodes"] if n.get("raporId") in by)
         yasak = [

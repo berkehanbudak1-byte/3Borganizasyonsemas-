@@ -1,9 +1,9 @@
 {
-  "_aciklama": "Elle bakılan yapı. Düğümler kadro tablolarından gelir (v3.2). Özet, bölüm 2 diyagramı, YK 7 koltuk tablosu ve bölüm 12 envanteri sayılmaz. Görev metninden çıkarılan yatay kenarlar üretilmez.",
+  "_aciklama": "Elle bakılan yapı. Düğümler kadro tablolarından gelir (v3.3). Özet, bölüm 2 diyagramı, YK 7 koltuk tablosu ve bölüm 12 envanteri sayılmaz. Görev metninden çıkarılan yatay kenarlar üretilmez.",
   "meta": {
     "baslik": "RegSpawn Dernek + AŞ — 3B Organizasyon Şeması",
-    "kaynak": "RegSpawn Dernek + AŞ — Organizasyon Şeması (v3.2 kadro)",
-    "kaynakSurum": "v3.2",
+    "kaynak": "RegSpawn Dernek + AŞ — Organizasyon Şeması (v3.3 kadro)",
+    "kaynakSurum": "v3.3",
     "uyari": "Bu bir model: Dernek ve AŞ henüz kurulmadı. Yasal organlar insandır; botlar operasyonel koltuktadır."
   },
   "layers": {

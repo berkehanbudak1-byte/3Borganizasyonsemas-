@@ -4,7 +4,7 @@ Kadro tablolarından üretilen etkileşimli şema. Açılışta küme grafiği v
 
 **Bu bir model:** Dernek ve AŞ henüz kurulmadı. Yasal organlar insandır; botlar operasyonel koltuktadır.
 
-Sayfa sayaçları çalışma anında `data.json`'dan hesaplar. v3.2 kadrosu 49 bot (41 aktif, 8 pasif) ve 4 boş koltuktur. Pasif botlar soluktur. Boş koltuklar hayalet halkadır: Teftiş Kolu, QC botu, QR botu, AML Uyumluluk.
+Sayfa sayaçları çalışma anında `data.json`'dan hesaplar. v3.3 kadrosu 55 bot (47 aktif, 8 pasif) ve 4 boş koltuktur. Pasif botlar soluktur. Boş koltuklar hayalet halkadır: Teftiş Kolu, QC Kontrolörü, QR, Quality Review, AML Uyumluluk.
 
 Gece Nöbeti, Operasyon ve Not ve İletişim için gezegen ikonu kodla çizilir (SVG). Başka düğümde ikon yoktur. Raster ikon dosyası yoktur.
 
@@ -19,7 +19,7 @@ Gece Nöbeti, Operasyon ve Not ve İletişim için gezegen ikonu kodla çizilir 
 | `data.json` | Kadro tablolarından türetilmiş düğümler ve metin. Çizilmeyen bağlantılar burada durabilir. |
 | `structure.json` | Katman, hat ve takma adlar. |
 | `build-data.js` | Kadro tabloları ile Hatlar arası raporlama tablosunu okur. |
-| `check-data.js` | 49 / 41 / 8 / 4, kimlik yok, ikon kümesi, SRI. |
+| `check-data.js` | 55 / 47 / 8 / 4, kimlik yok, ikon kümesi, SRI. |
 | `runtime_test.py` | Tarayıcıda sayaç, küme kenarı, panel, katlama ve ikon testi. |
 | `fonts/inter/` | Inter, SIL Open Font License. |
 | `vendor/three/` | three.js r170, MIT. CDN yok. |

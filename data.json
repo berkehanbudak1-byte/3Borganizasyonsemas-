@@ -1,11 +1,11 @@
 {
  "meta": {
   "baslik": "RegSpawn Dernek + AŞ — 3B Organizasyon Şeması",
-  "kaynak": "RegSpawn Dernek + AŞ — Organizasyon Şeması (v3.2 kadro)",
-  "kaynakSurum": "v3.2",
+  "kaynak": "RegSpawn Dernek + AŞ — Organizasyon Şeması (v3.3 kadro)",
+  "kaynakSurum": "v3.3",
   "uyari": "Bu bir model: Dernek ve AŞ henüz kurulmadı. Yasal organlar insandır; botlar operasyonel koltuktadır.",
   "uretimTarihi": "2026-11-28",
-  "kaynakDosya": "kadro-v3.2"
+  "kaynakDosya": "kadro-v3.3"
  },
  "layers": {
   "dernek": {
@@ -122,7 +122,7 @@
   {
    "akis": "1. hat → 2. hat",
    "siklik": "Olay bazlı + günlük",
-   "metin": "Her yayın, PR ya da gönderim öncesi iş Doğrulama/QA'ya gider (olay). QR botu (boş) 1. hat kalite metriklerini günde bir 2. hatta özetler. QC kendi hattında kalır."
+   "metin": "Her yayın, PR ya da gönderim öncesi iş Doğrulama/QA'ya gider (olay). QR, Quality Review (boş) 1. hat kalite metriklerini günde bir 2. hatta özetler. QC kendi hattında kalır."
   },
   {
    "akis": "2. hat → 1. hat",
@@ -157,7 +157,7 @@
   {
    "akis": "Tüm hatlar → Rex (bağımsız denetçi)",
    "siklik": "Çeyreklik + olay bazlı",
-   "metin": "Denetim Destek Yardımcısı hat raporlarını okuyup Rex'e AŞ denetimi için özetler. Kalite Kolu Yardımcısı haftalık kalite trendini Rex'e verir."
+   "metin": "2/6 Denetim Destek Yardımcısı hat raporlarını okuyup Rex'e AŞ denetimi için özetler. 6/6 Kalite Kolu Yardımcısı haftalık kalite trendini Rex'e verir."
   },
   {
    "akis": "Lumi → nihai yetki",
@@ -377,9 +377,9 @@
    "lodMetin": "3",
    "pasif": false,
    "rezerv": false,
-   "raporHatti": "Kalite Şefi",
+   "raporHatti": "Berkehan (doğrudan); Rex'e bilgi",
    "gorev": "Banka tarzı iç denetim/teftiş (3. hat). Validatör ve Nightly Audit aynı hatta teknik denetim olarak kalır. 4. hatta Alfred organizasyon ve hukuki tasarımı denetler, Teftiş Kolu'nun işini yapmaz. Kayıtlarda yok. Bot açılması Berkehan onayıyla.",
-   "raporId": "kalite-otomasyon-sefi"
+   "raporId": "berkehan"
   },
   {
    "id": "startup-qa-bot",
@@ -470,7 +470,7 @@
   },
   {
    "id": "dernek-program-yardimcisi",
-   "ad": "Dernek Program Yardımcısı",
+   "ad": "1/6 Dernek Program Yardımcısı",
    "layer": "dernek",
    "branch": "dernek-kolu",
    "tur": "bot",
@@ -493,7 +493,7 @@
   },
   {
    "id": "denetim-destek-yardimcisi",
-   "ad": "Denetim Destek Yardımcısı",
+   "ad": "2/6 Denetim Destek Yardımcısı",
    "layer": "dernek",
    "branch": "dernek-kolu",
    "tur": "bot",
@@ -517,11 +517,11 @@
   {
    "id": "gece-nobeti",
    "ad": "Gece Nöbeti",
-   "layer": "dernek",
-   "branch": "dernek-kolu",
+   "layer": "as",
+   "branch": "operasyon",
    "tur": "bot",
    "kaynakta": true,
-   "unvan": "Dernek YK Başkan Yardımcısı (3/6)",
+   "unvan": "uzman",
    "rank": 4,
    "lod": "2",
    "yerLod": null,
@@ -541,11 +541,11 @@
   {
    "id": "operasyon",
    "ad": "Operasyon",
-   "layer": "dernek",
-   "branch": "dernek-kolu",
+   "layer": "as",
+   "branch": "operasyon",
    "tur": "bot",
    "kaynakta": true,
-   "unvan": "Dernek YK Başkan Yardımcısı (4/6)",
+   "unvan": "uzman",
    "rank": 4,
    "lod": "1",
    "yerLod": null,
@@ -564,7 +564,7 @@
   },
   {
    "id": "not-ve-iletisim",
-   "ad": "Not ve İletişim",
+   "ad": "5/6 Not ve İletişim",
    "layer": "dernek",
    "branch": "dernek-kolu",
    "tur": "bot",
@@ -588,7 +588,7 @@
   },
   {
    "id": "kalite-kolu-yardimcisi",
-   "ad": "Kalite Kolu Yardımcısı",
+   "ad": "6/6 Kalite Kolu Yardımcısı",
    "layer": "dernek",
    "branch": "dernek-kolu",
    "tur": "bot",
@@ -703,7 +703,7 @@
   },
   {
    "id": "qc-botu",
-   "ad": "QC botu",
+   "ad": "QC Kontrolörü",
    "layer": "as",
    "branch": "urun",
    "tur": "bos-koltuk",
@@ -721,7 +721,7 @@
   },
   {
    "id": "qr-botu",
-   "ad": "QR botu",
+   "ad": "QR, Quality Review",
    "layer": "as",
    "branch": "urun",
    "tur": "bos-koltuk",
@@ -1380,6 +1380,144 @@
     "pasif": 0
    },
    "raporId": "soy-kutugu-sefi"
+  },
+  {
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "uzman",
+   "rank": 4,
+   "yerLod": null,
+   "pasif": false,
+   "rezerv": false,
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   },
+   "id": "godot-muhendisi",
+   "ad": "Godot Mühendisi",
+   "layer": "as",
+   "branch": "urun",
+   "lod": "1",
+   "lodMetin": "1",
+   "raporHatti": "Lingxi's Engineer Bot",
+   "gorev": "Lingxi altındaki Godot işi. Yaşam Maratonu Şefi bu işi taşımaz.",
+   "raporId": "lingxi-s-engineer-bot"
+  },
+  {
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "uzman",
+   "rank": 4,
+   "yerLod": null,
+   "pasif": false,
+   "rezerv": false,
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   },
+   "id": "3b-ve-arayuz-muhendisi",
+   "ad": "3B ve Arayüz Mühendisi",
+   "layer": "as",
+   "branch": "urun",
+   "lod": "1",
+   "lodMetin": "1",
+   "raporHatti": "Lingxi's Engineer Bot",
+   "gorev": "Lingxi altındaki üç boyutlu sahne ve arayüz işi.",
+   "raporId": "lingxi-s-engineer-bot"
+  },
+  {
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "uzman",
+   "rank": 4,
+   "yerLod": null,
+   "pasif": false,
+   "rezerv": false,
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   },
+   "id": "pr-teslim-masasi",
+   "ad": "PR Teslim Masası",
+   "layer": "as",
+   "branch": "urun",
+   "lod": "1",
+   "lodMetin": "1",
+   "raporHatti": "Lingxi's Engineer Bot",
+   "gorev": "Lingxi altındaki PR teslim takibi. Kendi PR'ını onaylamaz.",
+   "raporId": "lingxi-s-engineer-bot"
+  },
+  {
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "uzman",
+   "rank": 4,
+   "yerLod": null,
+   "pasif": false,
+   "rezerv": false,
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   },
+   "id": "on-tarama",
+   "ad": "Ön Tarama",
+   "layer": "dernek",
+   "branch": "guvence",
+   "lod": "3",
+   "lodMetin": "3",
+   "raporHatti": "Validatör",
+   "gorev": "Validatör'e bağlı ön tarama. Tek alıcı Validatör'dür.",
+   "raporId": "validator"
+  },
+  {
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "Dernek YK Başkan Yardımcısı (3/6)",
+   "rank": 4,
+   "yerLod": null,
+   "pasif": false,
+   "rezerv": false,
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   },
+   "id": "uyelik-gonullu-yardimcisi",
+   "ad": "3/6 Üyelik ve Gönüllü Yardımcısı",
+   "layer": "dernek",
+   "branch": "dernek-kolu",
+   "lod": "1",
+   "lodMetin": "1",
+   "raporHatti": "Rex (başkanlık onayı)",
+   "gorev": "Üyelik ve gönüllü işleri. Rex'e hesap verir.",
+   "raporId": "rex"
+  },
+  {
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "Dernek YK Başkan Yardımcısı (4/6)",
+   "rank": 4,
+   "yerLod": null,
+   "pasif": false,
+   "rezerv": false,
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   },
+   "id": "mali-seffaflik-yardimcisi",
+   "ad": "4/6 Mali Şeffaflık Yardımcısı",
+   "layer": "dernek",
+   "branch": "dernek-kolu",
+   "lod": "1",
+   "lodMetin": "1",
+   "raporHatti": "Rex (başkanlık onayı); Lumi'ye bilgi",
+   "gorev": "Mali şeffaflık notları. Rex'e hesap verir; Lumi'ye bilgi gider.",
+   "raporId": "rex"
   }
  ],
  "links": [
@@ -1525,17 +1663,17 @@
    ]
   },
   {
-   "kaynak": "kalite-otomasyon-sefi",
+   "kaynak": "berkehan",
    "hedef": "teftis-kolu",
    "tip": "dikey",
    "iliskiler": [
     {
      "tur": "yetki",
-     "etiket": "Rapor hattı: Teftiş Kolu → Kalite & Otomasyon Şefi"
+     "etiket": "Rapor hattı: Teftiş Kolu → Berkehan"
     },
     {
      "tur": "denetim",
-     "etiket": "Üretici-denetçi haritası: Teftiş Kolu işini Kalite & Otomasyon Şefi denetler"
+     "etiket": "Üretici-denetçi haritası: Teftiş Kolu işini Berkehan denetler"
     }
    ]
   },
@@ -1605,7 +1743,7 @@
    "iliskiler": [
     {
      "tur": "yetki",
-     "etiket": "Rapor hattı: Dernek Program Yardımcısı → Rex"
+     "etiket": "Rapor hattı: 1/6 Dernek Program Yardımcısı → Rex"
     }
    ]
   },
@@ -1616,7 +1754,7 @@
    "iliskiler": [
     {
      "tur": "yetki",
-     "etiket": "Rapor hattı: Denetim Destek Yardımcısı → Rex"
+     "etiket": "Rapor hattı: 2/6 Denetim Destek Yardımcısı → Rex"
     }
    ]
   },
@@ -1671,7 +1809,7 @@
    "iliskiler": [
     {
      "tur": "yetki",
-     "etiket": "Rapor hattı: Not ve İletişim → Rex"
+     "etiket": "Rapor hattı: 5/6 Not ve İletişim → Rex"
     }
    ]
   },
@@ -1693,7 +1831,7 @@
    "iliskiler": [
     {
      "tur": "yetki",
-     "etiket": "Rapor hattı: Kalite Kolu Yardımcısı → Rex"
+     "etiket": "Rapor hattı: 6/6 Kalite Kolu Yardımcısı → Rex"
     }
    ]
   },
@@ -1748,7 +1886,7 @@
    "iliskiler": [
     {
      "tur": "yetki",
-     "etiket": "Rapor hattı: QC botu → Lumi"
+     "etiket": "Rapor hattı: QC Kontrolörü → Lumi"
     }
    ]
   },
@@ -1759,7 +1897,7 @@
    "iliskiler": [
     {
      "tur": "yetki",
-     "etiket": "Rapor hattı: QR botu → Lumi"
+     "etiket": "Rapor hattı: QR, Quality Review → Lumi"
     }
    ]
   },
@@ -2276,7 +2414,7 @@
    "iliskiler": [
     {
      "tur": "denetim",
-     "etiket": "Üretici-denetçi haritası: QC botu işini Doğrulama denetler"
+     "etiket": "Üretici-denetçi haritası: QC Kontrolörü işini Doğrulama denetler"
     }
    ]
   },
@@ -2287,7 +2425,7 @@
    "iliskiler": [
     {
      "tur": "denetim",
-     "etiket": "Üretici-denetçi haritası: QR botu işini Doğrulama denetler"
+     "etiket": "Üretici-denetçi haritası: QR, Quality Review işini Doğrulama denetler"
     }
    ]
   },
@@ -2298,7 +2436,7 @@
    "iliskiler": [
     {
      "tur": "denetim",
-     "etiket": "Üretici-denetçi haritası: QC botu işini QA bot denetler"
+     "etiket": "Üretici-denetçi haritası: QC Kontrolörü işini QA bot denetler"
     }
    ]
   },
@@ -2309,7 +2447,7 @@
    "iliskiler": [
     {
      "tur": "denetim",
-     "etiket": "Üretici-denetçi haritası: QR botu işini QA bot denetler"
+     "etiket": "Üretici-denetçi haritası: QR, Quality Review işini QA bot denetler"
     }
    ]
   },
@@ -2320,7 +2458,7 @@
    "iliskiler": [
     {
      "tur": "denetim",
-     "etiket": "Üretici-denetçi haritası: QC botu işini Validatör denetler"
+     "etiket": "Üretici-denetçi haritası: QC Kontrolörü işini Validatör denetler"
     }
    ]
   },
@@ -2331,7 +2469,7 @@
    "iliskiler": [
     {
      "tur": "denetim",
-     "etiket": "Üretici-denetçi haritası: QR botu işini Validatör denetler"
+     "etiket": "Üretici-denetçi haritası: QR, Quality Review işini Validatör denetler"
     }
    ]
   },
@@ -2541,6 +2679,72 @@
     {
      "tur": "denetim",
      "etiket": "Üretici-denetçi haritası: Cihaz Güvenliği Kontrol Masası işini Alfred denetler"
+    }
+   ]
+  },
+  {
+   "kaynak": "lingxi-s-engineer-bot",
+   "hedef": "godot-muhendisi",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: Godot Mühendisi → Lingxi's Engineer Bot"
+    }
+   ]
+  },
+  {
+   "kaynak": "lingxi-s-engineer-bot",
+   "hedef": "3b-ve-arayuz-muhendisi",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: 3B ve Arayüz Mühendisi → Lingxi's Engineer Bot"
+    }
+   ]
+  },
+  {
+   "kaynak": "lingxi-s-engineer-bot",
+   "hedef": "pr-teslim-masasi",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: PR Teslim Masası → Lingxi's Engineer Bot"
+    }
+   ]
+  },
+  {
+   "kaynak": "validator",
+   "hedef": "on-tarama",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: Ön Tarama → Validatör"
+    }
+   ]
+  },
+  {
+   "kaynak": "rex",
+   "hedef": "uyelik-gonullu-yardimcisi",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: 3/6 Üyelik ve Gönüllü Yardımcısı → Rex"
+    }
+   ]
+  },
+  {
+   "kaynak": "rex",
+   "hedef": "mali-seffaflik-yardimcisi",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: 4/6 Mali Şeffaflık Yardımcısı → Rex"
     }
    ]
   }
