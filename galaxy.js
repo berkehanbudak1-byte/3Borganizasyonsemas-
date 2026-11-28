@@ -4,6 +4,8 @@ import { iconSvg } from "./icons.js";
 import { RENK, annotate, hierarchyPairs, layoutClusters, durumYazi, clusterLabel, parentAd } from "./cluster.js";
 
 var GLOW_MAX_PX = 12;
+var NODE_R_MAX = 48;
+var FIT_SCALE = 1;
 var DPR_CAP = 2;
 var TRAIL_FADE = [0.42, 0.28, 0.16, 0.07, 0.02];
 
@@ -215,8 +217,12 @@ function basla(D) {
   controls.target.set(0, 0, 0);
   controls.update();
 
-  scene.add(new THREE.AmbientLight(0xb7c3d4, 0.55));
-  var yildizIsik = new THREE.PointLight(0xfff1cc, 4, 90, 2);
+  scene.add(new THREE.AmbientLight(0xc9d3e2, 0.78));
+  scene.add(new THREE.HemisphereLight(0xfff6e8, 0x121826, 0.38));
+  var gun = new THREE.DirectionalLight(0xfff3d4, 0.62);
+  gun.position.set(-28, 46, 22);
+  scene.add(gun);
+  var yildizIsik = new THREE.PointLight(0xfff1cc, 1.4, 90, 2);
   scene.add(yildizIsik);
 
   var starCount = 1800;
@@ -342,8 +348,27 @@ function basla(D) {
   }
   function starScale() { return gorunum === "kume" ? 1.5 : 2.15; }
   function worldR(n) {
+    if (n._drawScale > 0) return n._drawScale;
     if (n._kind === "yildiz") return starScale();
     return bodyScale(n);
+  }
+  function maxWorldR(dist) {
+    var h = renderer.domElement.clientHeight || window.innerHeight || 1;
+    var worldH = 2 * Math.tan((camera.fov * Math.PI) / 360) * Math.max(0.25, dist);
+    return (NODE_R_MAX / h) * worldH;
+  }
+  function ringMul(n) {
+    if (n._kind === "yildiz") return 1.7;
+    if (n._kind === "gezegen") return 1.92;
+    return 1;
+  }
+  function drawScale(n) {
+    var natural = n._kind === "yildiz" ? starScale() : bodyScale(n);
+    var dist = Math.max(0.25, camera.position.distanceTo(n._pos));
+    var cap = maxWorldR(dist) / ringMul(n);
+    var s = Math.min(natural, cap);
+    n._drawScale = s;
+    return shown(n) ? s : 0;
   }
 
   var dummy = new THREE["Object" + "3" + "D"]();
@@ -374,18 +399,19 @@ function basla(D) {
     return geo;
   }
 
+  var litMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
   var planets = nodes.filter(function (n) { return n._kind === "gezegen"; });
   var moons = nodes.filter(function (n) { return n._kind === "uydu"; });
   var ghosts = nodes.filter(function (n) { return n._kind === "hayalet"; });
-  var planetMesh = makeInst(planets, new THREE.SphereGeometry(1, 22, 16));
-  var moonMesh = makeInst(moons, new THREE.SphereGeometry(1, 16, 12));
+  var planetMesh = makeInst(planets, new THREE.SphereGeometry(1, 24, 18), litMat);
+  var moonMesh = makeInst(moons, new THREE.SphereGeometry(1, 18, 14), litMat);
   var ghostMesh = makeInst(ghosts, dashedRingGeometry());
   var starNode = byId.berkehan;
   var starMesh = null;
   if (starNode) {
     starMesh = new THREE.Mesh(
       new THREE.SphereGeometry(1, 28, 20),
-      new THREE.MeshBasicMaterial({ color: 0xfff3d4 })
+      new THREE.MeshLambertMaterial({ color: 0xfff3d4 })
     );
     scene.add(starMesh);
     starNode._mesh = starMesh;
@@ -412,7 +438,7 @@ function basla(D) {
     n._rings = list;
   });
 
-  var MAX_E = Math.max(8, hierPairs.length + 8);
+  var MAX_E = Math.max(8, (hierPairs.length + 8) * 2);
   var ePos = new Float32Array(MAX_E * 2 * 3);
   var eCol = new Float32Array(MAX_E * 2 * 3);
   var edgeGeo = new THREE.BufferGeometry();
@@ -485,7 +511,7 @@ function basla(D) {
   function writeInst(mesh, list, tilt) {
     if (!mesh) return;
     list.forEach(function (n) {
-      var s = shown(n) ? bodyScale(n) : 0;
+      var s = drawScale(n);
       dummy.position.copy(n._pos);
       dummy.scale.setScalar(s);
       if (tilt) dummy.rotation.set(0.42, 0.2, 0.05);
@@ -507,7 +533,7 @@ function basla(D) {
     writeInst(ghostMesh, ghosts, true);
     if (starMesh && starNode) {
       starMesh.position.copy(starNode._pos);
-      starMesh.scale.setScalar(shown(starNode) ? starScale() : 0);
+      starMesh.scale.setScalar(drawScale(starNode));
       yildizIsik.position.copy(starNode._pos);
     }
   }
@@ -516,12 +542,12 @@ function basla(D) {
     ringGrp.visible = gorunum === "kume";
     nodes.forEach(function (n) {
       if (!n._rings) return;
-      var show = gorunum === "kume" && shown(n);
-      var base = n._kind === "yildiz" ? 2.35 : bodyScale(n) * 1.92;
+      var show = gorunum === "kume" && shown(n) && (n._drawScale || 0) > 0;
       n._rings.forEach(function (m, idx) {
         m.visible = show;
         m.position.copy(n._pos);
-        m.scale.setScalar(base * (idx === 0 ? 1 : 1.32));
+        var mul = n._kind === "yildiz" ? (idx === 0 ? 1.35 : 1.7) : 1.92;
+        m.scale.setScalar((n._drawScale || 0) * mul);
         m.material.opacity = n.id === secili ? 0.8 : (idx === 0 ? 0.42 : 0.22);
       });
     });
@@ -542,22 +568,86 @@ function basla(D) {
     glowGeo.attributes.color.needsUpdate = true;
   }
 
+  function occluders() {
+    var list = [];
+    var hud = document.getElementById("hud").getBoundingClientRect();
+    if (hud.width > 2 && hud.height > 2) list.push(hud);
+    var panelEl = document.getElementById("panel");
+    if (panelEl && panelEl.classList.contains("acik")) {
+      var prc = panelEl.getBoundingClientRect();
+      if (prc.width > 2 && prc.height > 2) list.push(prc);
+    }
+    return list;
+  }
+  function clipOutside(x1, y1, x2, y2, rect) {
+    var dx = x2 - x1, dy = y2 - y1;
+    var ts = [0, 1];
+    function addT(t) { if (t > 0.001 && t < 0.999) ts.push(t); }
+    if (Math.abs(dx) > 1e-6) {
+      [rect.left, rect.right].forEach(function (edge) {
+        var t = (edge - x1) / dx;
+        var y = y1 + dy * t;
+        if (y >= rect.top && y <= rect.bottom) addT(t);
+      });
+    }
+    if (Math.abs(dy) > 1e-6) {
+      [rect.top, rect.bottom].forEach(function (edge) {
+        var t = (edge - y1) / dy;
+        var x = x1 + dx * t;
+        if (x >= rect.left && x <= rect.right) addT(t);
+      });
+    }
+    ts.sort(function (a, b) { return a - b; });
+    var parts = [];
+    for (var i = 0; i < ts.length - 1; i++) {
+      var mid = (ts[i] + ts[i + 1]) / 2;
+      var mx = x1 + dx * mid, my = y1 + dy * mid;
+      var inside = mx >= rect.left && mx <= rect.right && my >= rect.top && my <= rect.bottom;
+      if (!inside) parts.push([ts[i], ts[i + 1]]);
+    }
+    return parts;
+  }
   function buildEdges() {
     var nEdge = 0;
     var pairs = [];
+    var blocks = occluders();
     if (gorunum === "kume") {
       hierPairs.forEach(function (pair) {
         var a = byId[pair[0]], b = byId[pair[1]];
         if (!a || !b || !shown(a) || !shown(b)) return;
-        if (nEdge >= MAX_E) return;
-        var o = nEdge * 6;
-        ePos[o] = a._pos.x; ePos[o + 1] = a._pos.y; ePos[o + 2] = a._pos.z;
-        ePos[o + 3] = b._pos.x; ePos[o + 4] = b._pos.y; ePos[o + 5] = b._pos.z;
+        var pa = project(a._pos), pb = project(b._pos);
+        var spans = [[0, 1]];
+        if (pa && pb) {
+          blocks.forEach(function (rect) {
+            var next = [];
+            spans.forEach(function (sp) {
+              var x1 = pa.x + (pb.x - pa.x) * sp[0];
+              var y1 = pa.y + (pb.y - pa.y) * sp[0];
+              var x2 = pa.x + (pb.x - pa.x) * sp[1];
+              var y2 = pa.y + (pb.y - pa.y) * sp[1];
+              clipOutside(x1, y1, x2, y2, rect).forEach(function (part) {
+                next.push([sp[0] + (sp[1] - sp[0]) * part[0], sp[0] + (sp[1] - sp[0]) * part[1]]);
+              });
+            });
+            spans = next;
+          });
+        }
         var c = new THREE.Color(RENK[a.layer] || RENK.disi);
-        eCol[o] = c.r; eCol[o + 1] = c.g; eCol[o + 2] = c.b;
-        eCol[o + 3] = c.r; eCol[o + 4] = c.g; eCol[o + 5] = c.b;
-        pairs.push(pair[0] + "|" + pair[1]);
-        nEdge++;
+        if (spans.length) pairs.push(pair[0] + "|" + pair[1]);
+        spans.forEach(function (sp) {
+          if (sp[1] - sp[0] < 0.02) return;
+          if (nEdge >= MAX_E) return;
+          var o = nEdge * 6;
+          ePos[o] = a._pos.x + (b._pos.x - a._pos.x) * sp[0];
+          ePos[o + 1] = a._pos.y + (b._pos.y - a._pos.y) * sp[0];
+          ePos[o + 2] = a._pos.z + (b._pos.z - a._pos.z) * sp[0];
+          ePos[o + 3] = a._pos.x + (b._pos.x - a._pos.x) * sp[1];
+          ePos[o + 4] = a._pos.y + (b._pos.y - a._pos.y) * sp[1];
+          ePos[o + 5] = a._pos.z + (b._pos.z - a._pos.z) * sp[1];
+          eCol[o] = c.r; eCol[o + 1] = c.g; eCol[o + 2] = c.b;
+          eCol[o + 3] = c.r; eCol[o + 4] = c.g; eCol[o + 5] = c.b;
+          nEdge++;
+        });
       });
     }
     edgeGeo.setDrawRange(0, nEdge * 2);
@@ -848,7 +938,8 @@ function basla(D) {
         return;
       }
       if (o.ik) {
-        var px = Math.max(28, Math.min(64, 780 / p.dist));
+        var px = Math.min(NODE_R_MAX, Math.max(8, bodyPx(o.n) * 2.2));
+        o.n._iconPx = px;
         o.ik.style.display = "";
         o.ik.style.width = px.toFixed(1) + "px";
         o.ik.style.height = px.toFixed(1) + "px";
@@ -948,8 +1039,26 @@ function basla(D) {
         var k = kept[i];
         if (r.left < k.right + 2 && r.right + 2 > k.left && r.top < k.bottom + 2 && r.bottom + 2 > k.top) { hit = true; break; }
       }
-      if (hit) o.e.style.display = "none";
+      var overPanel = false;
+      var blocks = occluders();
+      for (var u = 0; u < blocks.length; u++) {
+        var br = blocks[u];
+        if (r.left < br.right && r.right > br.left && r.top < br.bottom && r.bottom > br.top) { overPanel = true; break; }
+      }
+      if (hit || overPanel) o.e.style.display = "none";
       else kept.push(r);
+    });
+    overlays.forEach(function (o) {
+      if (!o.ik || o.ik.style.display === "none") return;
+      var ir = o.ik.getBoundingClientRect();
+      var blocks = occluders();
+      for (var u = 0; u < blocks.length; u++) {
+        var br = blocks[u];
+        if (ir.left < br.right && ir.right > br.left && ir.top < br.bottom && ir.bottom > br.top) {
+          o.ik.style.display = "none";
+          break;
+        }
+      }
     });
   }
 
@@ -974,26 +1083,58 @@ function basla(D) {
   }
   function nodesFit(dist) {
     var list = nodes.filter(shown);
-    fitCenter.set(0, 0, 0);
-    if (gorunum === "kume" && starNode && shown(starNode)) fitCenter.copy(starNode._pos);
-    else {
-      list.forEach(function (nd) { fitCenter.add(nd._pos); });
-      if (list.length) fitCenter.multiplyScalar(1 / list.length);
+    var boxMin = new THREE.Vector3(Infinity, Infinity, Infinity);
+    var boxMax = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
+    list.forEach(function (nd) { boxMin.min(nd._pos); boxMax.max(nd._pos); });
+    fitCenter.copy(boxMin).add(boxMax).multiplyScalar(0.5);
+    var overhead = gorunum === "kume" && mobil;
+    if (overhead) {
+      camera.up.set(0, 0, -1);
+      camera.position.set(fitCenter.x, fitCenter.y + dist * FIT_SCALE, fitCenter.z + dist * FIT_SCALE * 0.02);
+    } else {
+      camera.up.set(0, 1, 0);
+      var look = gorunum === "kume" ? lookKume : lookGok;
+      camera.position.copy(look).multiplyScalar(dist * FIT_SCALE).add(fitCenter);
     }
-    var look = gorunum === "kume" ? lookKume : lookGok;
-    camera.position.copy(look).multiplyScalar(dist).add(fitCenter);
     controls.target.copy(fitCenter);
     camera.lookAt(fitCenter);
     camera.updateMatrixWorld(true);
     var lim = viewLimits();
+    var visCX = (lim.left + lim.right) / 2;
+    var visCY = (lim.top + lim.bottom) / 2;
+    var worldH = 2 * Math.tan((camera.fov * Math.PI) / 360) * (dist * FIT_SCALE);
+    var worldW = worldH * (window.innerWidth / Math.max(1, window.innerHeight));
+    var shiftUp = ((window.innerHeight / 2) - visCY) / window.innerHeight * worldH;
+    var shiftRight = (visCX - (window.innerWidth / 2)) / window.innerWidth * worldW;
+    var right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
+    var cup = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
+    fitCenter.addScaledVector(cup, -shiftUp);
+    fitCenter.addScaledVector(right, shiftRight);
+    camera.position.addScaledVector(cup, -shiftUp);
+    camera.position.addScaledVector(right, shiftRight);
+    controls.target.copy(fitCenter);
+    camera.lookAt(fitCenter);
+    camera.updateMatrixWorld(true);
+    var lim = viewLimits();
+    var vw = Math.max(1, lim.right - lim.left);
+    var vh = Math.max(1, lim.bottom - lim.top);
+    var inner = {
+      left: lim.left + vw * 0.08,
+      right: lim.right - vw * 0.08,
+      top: lim.top + vh * 0.08,
+      bottom: lim.bottom - vh * 0.08,
+    };
+    var fail = null;
     for (var i = 0; i < list.length; i++) {
       var p = project(list[i]._pos);
-      if (!p) return false;
-      var half = Math.min(78, 28 + list[i].ad.length * 2.4);
-      if (p.x - half < lim.left || p.x + half > lim.right) return false;
-      if (p.y - 20 < lim.top || p.y + 46 > lim.bottom) return false;
+      if (!p) { fail = list[i].id + " behind"; break; }
+      var rad = 6;
+      if (p.x - rad < inner.left || p.x + rad > inner.right || p.y - rad < inner.top || p.y + rad > inner.bottom) {
+        fail = list[i].id + " " + p.x.toFixed(0) + "," + p.y.toFixed(0);
+        break;
+      }
     }
-    return true;
+    return !fail;
   }
   function fitCamera(force) {
     if (!force && (!allowFit || fly)) return;
@@ -1127,8 +1268,12 @@ function basla(D) {
       controls.target.lerpVectors(fly.fromT, fly.toT, fs);
       if (fu >= 1) { fly = null; controls.enabled = true; }
     }
-    if (moved) syncAll();
+    if (moved && gorunum === "gok") syncTrails();
     controls.update();
+    syncBodies();
+    syncRings();
+    syncGlow();
+    if (gorunum === "kume") buildEdges();
     renderer.render(scene, camera);
     place();
   }
@@ -1203,6 +1348,27 @@ function basla(D) {
     renderPasses: 1,
     glowMax: GLOW_MAX_PX,
     glowScreenRadius: glowScreenRadius,
+    nodeRMax: NODE_R_MAX,
+    nodeDiscs: function () {
+      var list = [];
+      nodes.forEach(function (n) {
+        if (!shown(n)) return;
+        var p = project(n._pos);
+        if (!p) return;
+        var r = bodyPx(n);
+        if (n._rings && gorunum === "kume") r *= ringMul(n);
+        if (n._iconPx && n.icon) {
+          var ik = overlays.filter(function (o) { return o.n === n && o.ik && o.ik.style.display !== "none"; })[0];
+          if (ik) r = Math.max(r, (parseFloat(ik.ik.style.height) || n._iconPx) / 2);
+        }
+        list.push({ id: n.id, x: p.x, y: p.y, r: r });
+      });
+      return list;
+    },
+    visibleFrame: function () {
+      var lim = viewLimits();
+      return { left: lim.left, right: lim.right, top: lim.top, bottom: lim.bottom, width: lim.right - lim.left, height: lim.bottom - lim.top };
+    },
     zoomOnto: zoomOnto,
     orbitOpacity: orbitOpacity,
     trailFade: TRAIL_FADE,

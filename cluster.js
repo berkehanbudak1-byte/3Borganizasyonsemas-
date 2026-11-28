@@ -123,8 +123,41 @@ export function layoutClusters(nodes, byId, kids, rot, collapsed) {
       cursor += arc;
     });
   }
+  function discR(n) {
+    if (n._kind === "yildiz") return 3.2;
+    if (n._kind === "gezegen") return ((kids[n.id] && kids[n.id].length) ? 1.02 : 0.74) * 2.05;
+    if (n._kind === "hayalet") return 0.95;
+    if (n.icon) return 1.15;
+    return 0.55;
+  }
+  function separate(a, b) {
+    var A = out[a.id], B = out[b.id];
+    if (!A || !B) return;
+    var dx = B.x - A.x, dz = B.z - A.z;
+    var dist = Math.hypot(dx, dz);
+    var need = discR(a) + discR(b);
+    if (dist >= need) return;
+    var nx = dist < 1e-4 ? 1 : dx / dist;
+    var nz = dist < 1e-4 ? 0 : dz / dist;
+    var midX = (A.x + B.x) / 2, midZ = (A.z + B.z) / 2;
+    var half = need / 2;
+    A.x = midX - nx * half;
+    A.z = midZ - nz * half;
+    B.x = midX + nx * half;
+    B.z = midZ + nz * half;
+  }
   var root = byId.berkehan || nodes[0];
   if (root) place(root, metrics(root), 0, 0, rot || -Math.PI / 2);
+  var guardSep = 0;
+  for (guardSep = 0; guardSep < 6; guardSep++) {
+    nodes.forEach(function (n) {
+      var ch = (kids[n.id] || []).filter(function (c) { return !closed.has(n.id); });
+      ch.forEach(function (c) { separate(n, c); });
+      for (var i = 0; i < ch.length; i++) {
+        for (var j = i + 1; j < ch.length; j++) separate(ch[i], ch[j]);
+      }
+    });
+  }
   var orphans = nodes.filter(function (n) { return !out[n.id]; });
   var maxX = 0;
   Object.keys(out).forEach(function (id) { if (out[id].x > maxX) maxX = out[id].x; });

@@ -173,6 +173,19 @@ async def main():
           return {n: boxes.length, bad: bad};
         }""")
         ok(overlap["n"] >= 12 and overlap["bad"] == [], f"1920 Fit etiketleri çakışmıyor n={overlap['n']} {overlap['bad'][:6]}")
+        discs1920 = await perf_pg.evaluate("() => window.__org.nodeDiscs()")
+        def disc_hits(discs):
+            hits = []
+            for i in range(len(discs)):
+                a = discs[i]
+                for j in range(i + 1, len(discs)):
+                    c = discs[j]
+                    dx, dy = a["x"] - c["x"], a["y"] - c["y"]
+                    if (dx * dx + dy * dy) ** 0.5 + 0.25 < a["r"] + c["r"]:
+                        hits.append(a["id"] + " | " + c["id"])
+            return hits
+        hit1920 = disc_hits(discs1920)
+        ok(hit1920 == [], f"1920 Fit düğüm diskleri kesişmiyor {hit1920[:6]}")
         perf = await perf_pg.evaluate("""() => new Promise(res => {
           const t0 = performance.now();
           let frames = 0;
@@ -203,7 +216,36 @@ async def main():
           cross: window.__org.crossLineEdges
         })""")
         ok(mok["mobil"] and mok["view"] == "kume" and mok["edges"] == len(expected) and mok["cross"] == 0, f"390 küme {mok}")
+        await mob.click("#fitBtn")
+        await mob.wait_for_timeout(400)
+        cover = await mob.evaluate("""() => {
+          const frame = window.__org.visibleFrame();
+          const discs = window.__org.nodeDiscs();
+          let minX = 1e9, maxX = -1e9;
+          discs.forEach(d => { minX = Math.min(minX, d.x); maxX = Math.max(maxX, d.x); });
+          return {ratio: (maxX - minX) / frame.width, discs};
+        }""")
+        ok(cover["ratio"] >= 0.70, f"390 Fit düğüm kutusu görünür genişliğin en az %70'i {cover['ratio']:.3f}")
+        hit390 = disc_hits(cover["discs"])
+        ok(hit390 == [], f"390 Fit düğüm diskleri kesişmiyor {hit390[:6]}")
         await mob.close()
+        zoom_pg = await b.new_page(viewport={"width": 1920, "height": 1080})
+        await zoom_pg.goto(base)
+        await zoom_pg.wait_for_selector("body[data-hazir='1']", timeout=30000)
+        await zoom_pg.evaluate("() => window.__org.zoomOnto('berkehan', 2.2)")
+        await zoom_pg.wait_for_timeout(250)
+        close = await zoom_pg.evaluate("""() => {
+          const discs = window.__org.nodeDiscs();
+          const hud = document.getElementById('hud').getBoundingClientRect();
+          const labels = [...document.querySelectorAll('.et')].filter(e => e.style.display !== 'none').filter(e => {
+            const r = e.getBoundingClientRect();
+            return r.width > 1 && r.left < hud.right && r.right > hud.left && r.top < hud.bottom && r.bottom > hud.top;
+          }).map(e => e.textContent);
+          return {maxR: Math.max(...discs.map(d => d.r)), labels, cap: window.__org.nodeRMax};
+        }""")
+        ok(close["maxR"] <= close["cap"] and close["cap"] == 48, f"yakın düğüm yarıçapı tavanı {close['maxR']:.1f}")
+        ok(close["labels"] == [], f"yakın etiketler sol paneli örtmez {close['labels'][:4]}")
+        await zoom_pg.close()
         await pg.close()
 
         D2 = copy.deepcopy(D)
