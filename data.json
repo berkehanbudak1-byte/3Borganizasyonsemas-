@@ -1,0 +1,2775 @@
+{
+ "meta": {
+  "baslik": "RegSpawn Dernek + AŞ — 3B Organizasyon Şeması",
+  "kaynak": "RegSpawn Dernek + AŞ — Organizasyon Şeması (v3.3 kadro)",
+  "kaynakSurum": "v3.3",
+  "uyari": "Bu bir model: Dernek ve AŞ henüz kurulmadı. Yasal organlar insandır; botlar operasyonel koltuktadır.",
+  "uretimTarihi": "2026-11-28",
+  "kaynakDosya": "kadro-v3.3"
+ },
+ "layers": {
+  "dernek": {
+   "ad": "Dernek katmanı",
+   "z": 340,
+   "renk": "#f2a33a"
+  },
+  "as": {
+   "ad": "AŞ katmanı",
+   "z": -340,
+   "renk": "#3fa7ff"
+  },
+  "disi": {
+   "ad": "AŞ ve Dernek dışı",
+   "z": 0,
+   "renk": "#8c929c"
+  }
+ },
+ "lines": {
+  "1": {
+   "ad": "1. hat",
+   "alt": "Üreticiler · AML Risk",
+   "y": 110,
+   "yMin": -350,
+   "yMax": 270,
+   "renk": "#5ee6a8",
+   "kapsam": "Kendi çıktısının öz-kontrolü; QC üretim sırasında kontrol, QR 1. hat kalite metrik raporu. Bu hat kendi işini onaylamış sayılmaz."
+  },
+  "2": {
+   "ad": "2. hat",
+   "alt": "AML Uyum · Doğrulama, QA",
+   "y": 340,
+   "yMin": 300,
+   "yMax": 395,
+   "renk": "#7cc4ff",
+   "kapsam": "İçerik, canlı deploy ve ürün gezintisi kontrolü. Üretmedikleri için bağımsız. AML Uyumluluk atanana kadar boş. QA bot taşınmadı."
+  },
+  "3": {
+   "ad": "3. hat",
+   "alt": "Teknik kapı · Validatör",
+   "y": 440,
+   "yMin": 400,
+   "yMax": 495,
+   "renk": "#c5a3ff",
+   "kapsam": "Banka tarzı teftiş hattı. Validatör merge öncesi zorunlu, kod yazmaz."
+  },
+  "4": {
+   "ad": "4. hat",
+   "alt": "Güvence kolu",
+   "y": 540,
+   "yMin": 500,
+   "yMax": 595,
+   "renk": "#ff9ecb",
+   "kapsam": "Kalite Şefi 2. ve 3. hattı idari olarak koordine eder. Alfred organizasyon ve hukuki tasarımı denetler (Teftiş Kolu'nun iş ve süreç teftişinden ayrıdır). Cihaz Güvenliği cihaz ve platformu denetler."
+  },
+  "5": {
+   "ad": "5. hat",
+   "alt": "Berkehan ve insan organlar",
+   "y": 660,
+   "yMin": 605,
+   "yMax": 800,
+   "renk": "#ffd86b",
+   "kapsam": "Nihai onay ve bulgu kapatma. Şemada görünür kutu yoktur; arka plandaki otorite. Yanında insan dış güvence: Denetim Kurulu, dış avukat, dış YMM."
+  }
+ },
+ "branches": {
+  "insan": {
+   "ad": "İnsan organlar ve dış güvence",
+   "x": 450
+  },
+  "guvence": {
+   "ad": "Güvence kolu",
+   "x": 0
+  },
+  "dernek-kolu": {
+   "ad": "Dernek tarafı",
+   "x": 560
+  },
+  "yonetim": {
+   "ad": "Yönetim (GM)",
+   "x": 0
+  },
+  "urun": {
+   "ad": "Ürün & Mühendislik (AŞ)",
+   "x": -600
+  },
+  "buyume": {
+   "ad": "Büyüme / içerik üretimi (AŞ)",
+   "x": -200
+  },
+  "gelir": {
+   "ad": "Gelir & İş Geliştirme (AŞ)",
+   "x": 200
+  },
+  "operasyon": {
+   "ad": "Operasyon & Ofis (ortak hizmet)",
+   "x": 600
+  },
+  "kisisel": {
+   "ad": "Kişisel kol (AŞ ve Dernek dışı)",
+   "x": 950
+  },
+  "baskan": {
+   "ad": "Dernek başkanı ve hukuki katman",
+   "x": 0
+  },
+  "yk": {
+   "ad": "Dernek YK koltukları (hedef 7)",
+   "x": -420
+  }
+ },
+ "rankStep": 100,
+ "hatlarArasi": [
+  {
+   "akis": "1. hat → 2. hat",
+   "siklik": "Olay bazlı + günlük",
+   "metin": "Her yayın, PR ya da gönderim öncesi iş Doğrulama/QA'ya gider (olay). QR, Quality Review (boş) 1. hat kalite metriklerini günde bir 2. hatta özetler. QC kendi hattında kalır."
+  },
+  {
+   "akis": "2. hat → 1. hat",
+   "siklik": "Olay bazlı",
+   "metin": "Geçti/kaldı kararı işin sahibine hemen gider; kaldıysa düzeltme 1. hatta yapılır."
+  },
+  {
+   "akis": "2. hat → 3. hat",
+   "siklik": "Haftalık + olay bazlı",
+   "metin": "Tekrar eden hata ve kapatılmayan bulgular Teftiş Kolu'na (boş) haftalık özetlenir; önemli bulgu anında kopya gider. 3. hat 2. hattın da çalışmasını denetler."
+  },
+  {
+   "akis": "3. hat → 1. ve 2. hat",
+   "siklik": "Olay bazlı",
+   "metin": "Validatör merge kapısı kararını PR sahibine verir. Nightly Audit gece bulgusunu sabah ilgili şefe iletir. Teftiş, denetim planını ve sonucunu denetlenen hatta bildirir."
+  },
+  {
+   "akis": "3. hat → 4. hat",
+   "siklik": "Aylık + olay bazlı",
+   "metin": "Denetim sonuçları ve yapısal bulgular Kalite Şefi üzerinden Alfred'e ve Cihaz Güvenliği'ne gider; tasarım ya da yetki sorunu varsa 4. hat değerlendirir."
+  },
+  {
+   "akis": "4. hat → 1-3. hat",
+   "siklik": "Olay bazlı",
+   "metin": "Alfred organizasyon ya da hukuki tasarım sorununu, Cihaz Güvenliği güvenlik açığını ilgili hatta ve şefe uyarı olarak yazar. Uyarıdır, veto değildir."
+  },
+  {
+   "akis": "2-4. hat → nihai yetki",
+   "siklik": "Olay bazlı",
+   "metin": "Bulgu (kural ihlali, güvenlik, bağımsızlık, tekrar eden hata) doğrudan Berkehan'a gider; kopya Lumi, Kalite Şefi ve iş sahibine. Yalnızca Berkehan kapatır (değişmedi)."
+  },
+  {
+   "akis": "Tüm hatlar → Rex (bağımsız denetçi)",
+   "siklik": "Çeyreklik + olay bazlı",
+   "metin": "2/6 Denetim Destek Yardımcısı hat raporlarını okuyup Rex'e AŞ denetimi için özetler. 6/6 Kalite Kolu Yardımcısı haftalık kalite trendini Rex'e verir."
+  },
+  {
+   "akis": "Lumi → nihai yetki",
+   "siklik": "Günlük",
+   "metin": "Tek günlük rapor ve onay maddeleri (değişmedi)."
+  }
+ ],
+ "nodes": [
+  {
+   "id": "berkehan",
+   "ad": "Berkehan",
+   "layer": "dernek",
+   "branch": "baskan",
+   "lod": "5",
+   "rank": 0,
+   "tur": "insan",
+   "unvan": "Nihai yetki (dış karar verici)",
+   "raporHatti": "—",
+   "gorev": "Nihai onay ve bulgu kapatma. Şemada ayrı bir kutu değil; merkezdeki otorite. Yetki yalnızca Berkehan'ın Lumi'ye doğrudan söylediği açık sözdür. Validatör onayı olmadan merge yoktur.",
+   "kaynakta": true
+  },
+  {
+   "id": "lumi",
+   "ad": "Lumi",
+   "layer": "as",
+   "branch": "yonetim",
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "GM (operasyonel)",
+   "rank": 0,
+   "lod": "1",
+   "yerLod": null,
+   "lodMetin": "1",
+   "pasif": false,
+   "rezerv": false,
+   "raporHatti": "nihai yetki (arka plan)",
+   "gorev": "Bütün 1. hat kollarının koordinatörü ve AŞ operasyonel GM. Dernek YK Başkanı Rex'tir; Lumi Dernek YK'sında değildir. Görev önceliği ve kapasitede bir kısmını kendisi alır, bir kısmını Alfred'e verir. 2-4. hat bulgularını süzemez, kapatamaz. Yasal GM insan olacak.",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   },
+   "raporId": "berkehan"
+  },
+  {
+   "id": "kalite-otomasyon-sefi",
+   "ad": "Kalite & Otomasyon Şefi",
+   "layer": "dernek",
+   "branch": "guvence",
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "GMY (Güvence)",
+   "rank": 1,
+   "lod": "4",
+   "yerLod": null,
+   "lodMetin": "4",
+   "pasif": false,
+   "rezerv": false,
+   "raporHatti": "nihai yetki (arka plan) (cc Lumi)",
+   "gorev": "2. ve 3. hattın idari başı: çift oda, boşta bot, rutin çakışması tespiti; birleştirme önerir, silmez. Rol metni henüz güncellenmedi: yalnızca denetim botlarını koordine etmeli.",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   },
+   "raporId": "berkehan"
+  },
+  {
+   "id": "alfred",
+   "ad": "Alfred",
+   "layer": "dernek",
+   "branch": "guvence",
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "direktör (Yönetişim)",
+   "rank": 2,
+   "lod": "4",
+   "yerLod": null,
+   "lodMetin": "4",
+   "pasif": false,
+   "rezerv": false,
+   "raporHatti": "nihai yetki (arka plan) (cc Lumi)",
+   "gorev": "Tek koltuk: organizasyon ve hukuki tasarım denetimi (haftalık, aylık, çeyreklik inceleme) ve kuruluş belgelerinin takibi. Operasyonel iş yok. Kendi yazdığı belgeler denetim kapsamı dışındadır: onları nihai yetki (dış karar verici), dış avukat ve YMM inceler.",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   },
+   "raporId": "berkehan"
+  },
+  {
+   "id": "cihaz-guvenligi-kontrol-masasi",
+   "ad": "Cihaz Güvenliği Kontrol Masası",
+   "layer": "dernek",
+   "branch": "guvence",
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "direktör (Cihaz)",
+   "rank": 2,
+   "lod": "4",
+   "yerLod": null,
+   "lodMetin": "4",
+   "pasif": false,
+   "rezerv": false,
+   "raporHatti": "nihai yetki (arka plan) (cc Lumi)",
+   "gorev": "Telefon ve bilgisayar için salt-okunur güvenlik kontrolü; ajan çıktısı denetlemez.",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   },
+   "raporId": "berkehan"
+  },
+  {
+   "id": "dogrulama",
+   "ad": "Doğrulama",
+   "layer": "dernek",
+   "branch": "guvence",
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "müdür",
+   "rank": 3,
+   "lod": "2",
+   "yerLod": null,
+   "lodMetin": "2",
+   "pasif": false,
+   "rezerv": false,
+   "raporHatti": "Kalite Şefi",
+   "gorev": "İçerik, rakam, isim, alıcı kontrolü. Üretmediği için bağımsız. Önemli bulgu: Berkehan'a, cc Lumi, Kalite Şefi ve iş sahibi.",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   },
+   "raporId": "kalite-otomasyon-sefi"
+  },
+  {
+   "id": "qa-bot",
+   "ad": "QA bot",
+   "layer": "dernek",
+   "branch": "guvence",
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "müdür",
+   "rank": 3,
+   "lod": "2",
+   "yerLod": null,
+   "lodMetin": "2",
+   "pasif": false,
+   "rezerv": false,
+   "raporHatti": "Kalite Şefi",
+   "gorev": "Canlı deploy kabul testi (NewsMatrix): geçti ya da kaldı.",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   },
+   "raporId": "kalite-otomasyon-sefi"
+  },
+  {
+   "id": "validator",
+   "ad": "Validatör",
+   "layer": "dernek",
+   "branch": "guvence",
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "müdür",
+   "rank": 3,
+   "lod": "3",
+   "yerLod": null,
+   "lodMetin": "3",
+   "pasif": false,
+   "rezerv": false,
+   "raporHatti": "Kalite Şefi",
+   "gorev": "Teknik kapı: PR/CI, Render deploy, Actions, rutin kurulumu. Merge öncesi zorunlu. Hiç PR yazmaz; kendi rutinlerini Kalite Şefi denetler.",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   },
+   "raporId": "kalite-otomasyon-sefi"
+  },
+  {
+   "id": "nightly-audit-engineer",
+   "ad": "Nightly Audit Engineer",
+   "layer": "dernek",
+   "branch": "guvence",
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "uzman",
+   "rank": 4,
+   "lod": "3",
+   "yerLod": null,
+   "lodMetin": "3",
+   "pasif": false,
+   "rezerv": false,
+   "raporHatti": "Kalite Şefi",
+   "gorev": "AKTİF (v3). Gece kod taraması, 3. hat teknik denetim; bulgu Kalite Şefi'ne. Değişiklik üretirse yeni dalda PR, Validatör kapısından geçer; main'e dokunmaz.",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   },
+   "raporId": "kalite-otomasyon-sefi"
+  },
+  {
+   "id": "teftis-kolu",
+   "ad": "Teftiş Kolu",
+   "layer": "dernek",
+   "branch": "guvence",
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "müdür",
+   "rank": 3,
+   "lod": "3",
+   "yerLod": null,
+   "lodMetin": "3",
+   "pasif": false,
+   "rezerv": false,
+   "raporHatti": "Berkehan (doğrudan); Rex'e bilgi",
+   "gorev": "3. hat iç denetim. Doğrudan Berkehan'a hesap verir. Rex yalnızca bilgi kopyası alır; bu bir rapor hattı değildir. Validatör ve Nightly Audit aynı hatta teknik denetim olarak kalır.",
+   "raporId": "berkehan",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   }
+  },
+  {
+   "id": "startup-qa-bot",
+   "ad": "Startup QA Bot",
+   "layer": "dernek",
+   "branch": "guvence",
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "uzman",
+   "rank": 4,
+   "lod": "2",
+   "yerLod": null,
+   "lodMetin": "2",
+   "pasif": false,
+   "rezerv": false,
+   "raporHatti": "Kalite Şefi",
+   "gorev": "AKTİF (v3). Hafta içi test hesabıyla ürün gezintisi: ne yayınlandı, ne bozuldu, hangi karar Berkehan'ı bekliyor. QA bot'u tamamlar, günlük rapordaki onay maddelerine girdi verir; gerçek veriye dokunmaz.",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   },
+   "raporId": "kalite-otomasyon-sefi"
+  },
+  {
+   "id": "aml-uyumluluk",
+   "ad": "AML Uyumluluk",
+   "layer": "dernek",
+   "branch": "guvence",
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "müdür",
+   "rank": 3,
+   "lod": "2",
+   "yerLod": null,
+   "lodMetin": "2",
+   "pasif": false,
+   "rezerv": false,
+   "raporHatti": "Kalite Şefi",
+   "gorev": "2. hat. Kalite ve Otomasyon Şefi'ne hesap verir. AML Risk masasından ayrıdır: üretici kendi riskini uyumlulukta denetlemez.",
+   "raporId": "kalite-otomasyon-sefi",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   }
+  },
+  {
+   "id": "rex",
+   "ad": "Rex",
+   "layer": "dernek",
+   "branch": "yk",
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "Dernek YK Başkanı",
+   "rank": 4,
+   "lod": null,
+   "yerLod": "5",
+   "lodMetin": "—",
+   "pasif": false,
+   "rezerv": false,
+   "raporHatti": "nihai yetki (arka plan)",
+   "gorev": "Açılıyor; kimlik yazılmadı. Unvanlar: Dernek YK Başkanı; Dernek Program Şefi; Dernek'in temsilcisi olarak AŞ'nin bağımsız denetçisi. AŞ'de operasyonel görevi yok. Yasal YK üyeleri insan olur; bu dijital koltuğun hukuki karşılığını Alfred, dış avukat ve YMM teyit eder.",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   },
+   "raporId": "berkehan"
+  },
+  {
+   "id": "regspawn-sefi",
+   "ad": "regSpawn Şefi",
+   "layer": "dernek",
+   "branch": "dernek-kolu",
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "direktör",
+   "rank": 2,
+   "lod": "1",
+   "yerLod": null,
+   "lodMetin": "1",
+   "pasif": false,
+   "rezerv": false,
+   "raporHatti": "Rex (YK Başkanı); Lumi'ye bilgi",
+   "gorev": "Dernek program masası, dernek sosyal medya hesabı, kuruluş sürecinin takibi. Ürün ve haber paylaşmaz. Dernek Program Şefi unvanı Rex'tedir; bu bot programı yürütür. AŞ bağımsız denetiminde temsilci Rex'tir; bu koltuk hazırlık ve takibe devam eder. Oda: regSpwan Derneği.",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   },
+   "raporId": "rex"
+  },
+  {
+   "id": "dernek-program-yardimcisi",
+   "ad": "1/6 Dernek Program Yardımcısı",
+   "layer": "dernek",
+   "branch": "dernek-kolu",
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "Dernek YK Başkan Yardımcısı (1/6)",
+   "rank": 4,
+   "lod": "1",
+   "yerLod": null,
+   "lodMetin": "1",
+   "pasif": false,
+   "rezerv": false,
+   "raporHatti": "Rex (başkanlık onayı)",
+   "gorev": "Dernek programı, etkinlikler, dernek hesabı içerik takvimi; regSpawn Şefi ile koordinasyon.",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   },
+   "raporId": "rex"
+  },
+  {
+   "id": "denetim-destek-yardimcisi",
+   "ad": "2/6 Denetim Destek Yardımcısı",
+   "layer": "dernek",
+   "branch": "dernek-kolu",
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "Dernek YK Başkan Yardımcısı (2/6)",
+   "rank": 4,
+   "lod": "1",
+   "yerLod": null,
+   "lodMetin": "1",
+   "pasif": false,
+   "rezerv": false,
+   "raporHatti": "Rex (başkanlık onayı)",
+   "gorev": "Rex'in AŞ bağımsız denetimine kanıt ve bulgu taslağı. Salt okunur; bulguyu yalnızca nihai yetki kapatır.",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   },
+   "raporId": "rex"
+  },
+  {
+   "id": "gece-nobeti",
+   "ad": "Gece Nöbeti",
+   "layer": "as",
+   "branch": "operasyon",
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "uzman",
+   "rank": 4,
+   "lod": "2",
+   "yerLod": null,
+   "lodMetin": "2",
+   "pasif": false,
+   "rezerv": false,
+   "raporHatti": "Lumi",
+   "gorev": "7/24 sistem sağlığı, uptime, anomali; sabah gece raporu. Salt okunur: yeniden başlatma, deploy ya da silme yapmaz, şefe önerir.",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   },
+   "raporId": "lumi",
+   "icon": "gece-nobeti"
+  },
+  {
+   "id": "operasyon",
+   "ad": "Operasyon",
+   "layer": "as",
+   "branch": "operasyon",
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "uzman",
+   "rank": 4,
+   "lod": "1",
+   "yerLod": null,
+   "lodMetin": "1",
+   "pasif": false,
+   "rezerv": false,
+   "raporHatti": "Lumi",
+   "gorev": "Fatura, kota, limit, ödeme akışı; haftalık onay listesi. Ödeme, limit artırma ve plan değişikliği yalnızca nihai yetkinin açık sözüyle.",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   },
+   "raporId": "lumi",
+   "icon": "operasyon"
+  },
+  {
+   "id": "not-ve-iletisim",
+   "ad": "5/6 Not ve İletişim",
+   "layer": "dernek",
+   "branch": "dernek-kolu",
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "Dernek YK Başkan Yardımcısı (5/6)",
+   "rank": 4,
+   "lod": "1",
+   "yerLod": null,
+   "lodMetin": "1",
+   "pasif": false,
+   "rezerv": false,
+   "raporHatti": "Rex (başkanlık onayı); Lumi'ye bilgi",
+   "gorev": "Toplantı özetleri, karar kayıtları, bekleyen sözler; Berkehan'ın dilinde. Dışarıya gönderim yapmaz, yalnızca taslak hazırlar.",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   },
+   "raporId": "rex",
+   "icon": "not-ve-iletisim"
+  },
+  {
+   "id": "kalite-kolu-yardimcisi",
+   "ad": "6/6 Kalite Kolu Yardımcısı",
+   "layer": "dernek",
+   "branch": "dernek-kolu",
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "Dernek YK Başkan Yardımcısı (6/6)",
+   "rank": 4,
+   "lod": "1",
+   "yerLod": null,
+   "lodMetin": "1",
+   "pasif": false,
+   "rezerv": false,
+   "raporHatti": "Rex (başkanlık onayı)",
+   "gorev": "Kalite Şefi, Doğrulama, QA ve Validatör çıktılarından haftalık kalite trendi. Merge ya da Validatör atlatma yok.",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   },
+   "raporId": "rex"
+  },
+  {
+   "id": "lingxi-s-engineer-bot",
+   "ad": "Lingxi's Engineer Bot",
+   "layer": "as",
+   "branch": "urun",
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "GMY",
+   "rank": 1,
+   "lod": "1",
+   "yerLod": null,
+   "lodMetin": "1",
+   "pasif": false,
+   "rezerv": false,
+   "raporHatti": "Lumi",
+   "gorev": "Ürün & Mühendislik şefi: pano, bulut ajanları, PR takibi. Kendi PR'ını onaylamaz; main'e dokunmaz.",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   },
+   "raporId": "lumi"
+  },
+  {
+   "id": "newsmatrix",
+   "ad": "NewsMatrix",
+   "layer": "as",
+   "branch": "urun",
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "direktör",
+   "rank": 2,
+   "lod": "1",
+   "yerLod": null,
+   "lodMetin": "1",
+   "pasif": false,
+   "rezerv": false,
+   "raporHatti": "Lingxi",
+   "gorev": "Ürün sahibi: NewsMatrix sitesi, SharperEye reposu, Render, x-baslik.yml. Dağıtımı Büyüme yapar.",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   },
+   "raporId": "lingxi-s-engineer-bot",
+   "belirsiz": true
+  },
+  {
+   "id": "uyum-ve-aml-masasi",
+   "ad": "Uyum ve AML Masası",
+   "layer": "as",
+   "branch": "urun",
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "direktör",
+   "rank": 2,
+   "lod": "1",
+   "yerLod": null,
+   "lodMetin": "1",
+   "pasif": false,
+   "rezerv": false,
+   "raporHatti": "Lingxi",
+   "gorev": "AML Risk koltuğu (1. hat). AML Uyumluluk ayrı ve boş bir 2. hat koltuğudur (bölüm 4). RegSpawn Uyum Radarı ürününün üreticisi ve FATCA/CRS, IBAN araçlarının yapıcısı. Üretici olduğu için 1. hat; işi Doğrulama ve Validatör denetler.",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   },
+   "raporId": "lingxi-s-engineer-bot",
+   "belirsiz": true
+  },
+  {
+   "id": "yasam-maratonu-sefi",
+   "ad": "Yaşam Maratonu Şefi",
+   "layer": "as",
+   "branch": "urun",
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "direktör",
+   "rank": 2,
+   "lod": "1",
+   "yerLod": null,
+   "lodMetin": "1",
+   "pasif": false,
+   "rezerv": false,
+   "raporHatti": "Lingxi",
+   "gorev": "İzometrik web RPG ürünü. Oda: Yaşam Maratonu. Berkehan: kişisel değil, ürün kolu.",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   },
+   "raporId": "lingxi-s-engineer-bot",
+   "belirsiz": true
+  },
+  {
+   "id": "qc-botu",
+   "ad": "QC Kontrolörü",
+   "layer": "as",
+   "branch": "urun",
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "uzman",
+   "rank": 4,
+   "lod": "1",
+   "yerLod": null,
+   "lodMetin": "1",
+   "pasif": false,
+   "rezerv": false,
+   "raporHatti": "Lumi",
+   "gorev": "1. hat kalite kontrolü. Lumi'ye hesap verir. Üretim sırasındaki kontrol, 2. hat ve 3. hat denetiminden ayrıdır.",
+   "raporId": "lumi",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   }
+  },
+  {
+   "id": "qr-botu",
+   "ad": "QR, Quality Review",
+   "layer": "as",
+   "branch": "urun",
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "uzman",
+   "rank": 4,
+   "lod": "1",
+   "yerLod": null,
+   "lodMetin": "1",
+   "pasif": false,
+   "rezerv": false,
+   "raporHatti": "Lumi",
+   "gorev": "1. hat kalite metriklerini toplar ve Lumi'ye raporlar. QA bot 2. hatta kalır.",
+   "raporId": "lumi",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   }
+  },
+  {
+   "id": "tinkabot",
+   "ad": "tinkabot",
+   "layer": "as",
+   "branch": "urun",
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "uzman (pasif)",
+   "rank": 4,
+   "lod": null,
+   "yerLod": null,
+   "lodMetin": "—",
+   "pasif": true,
+   "rezerv": false,
+   "raporHatti": "Lingxi",
+   "gorev": "Eklenti paketleme şablonu, projesi yok. Açılırsa Lingxi iş verir.",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 0,
+    "pasif": 1
+   },
+   "raporId": "lingxi-s-engineer-bot",
+   "belirsiz": true
+  },
+  {
+   "id": "icerik-sefi",
+   "ad": "İçerik Şefi",
+   "layer": "as",
+   "branch": "buyume",
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "GMY",
+   "rank": 1,
+   "lod": "1",
+   "yerLod": null,
+   "lodMetin": "1",
+   "pasif": false,
+   "rezerv": false,
+   "raporHatti": "Lumi",
+   "gorev": "Büyüme şefi: konu seçer, yazdırır, Doğrulama'ya gönderir, onaya sunar. Yayın yok.",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   },
+   "raporId": "lumi"
+  },
+  {
+   "id": "distro-bot-distribution-desk",
+   "ad": "Distro Bot · Distribution Desk",
+   "layer": "as",
+   "branch": "buyume",
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "direktör",
+   "rank": 2,
+   "lod": "1",
+   "yerLod": null,
+   "lodMetin": "1",
+   "pasif": false,
+   "rezerv": false,
+   "raporHatti": "İçerik Şefi",
+   "gorev": "Organik dağıtım ve tek dağıtım paketi (Advertising'in ücretli kolu da buraya girer). dernek sosyal medya hesabı için yalnızca dernek içeriği.",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   },
+   "raporId": "icerik-sefi",
+   "belirsiz": true
+  },
+  {
+   "id": "director",
+   "ad": "Director",
+   "layer": "as",
+   "branch": "buyume",
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "direktör",
+   "rank": 2,
+   "lod": "1",
+   "yerLod": null,
+   "lodMetin": "1",
+   "pasif": false,
+   "rezerv": false,
+   "raporHatti": "İçerik Şefi",
+   "gorev": "Tek aktif video koltuğu: kısa video, Shorts, açıklayıcı video.",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   },
+   "raporId": "icerik-sefi",
+   "belirsiz": true
+  },
+  {
+   "id": "hayvanicgudu-sefi",
+   "ad": "Hayvaniçgüdü Şefi",
+   "layer": "as",
+   "branch": "buyume",
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "direktör",
+   "rank": 2,
+   "lod": "1",
+   "yerLod": null,
+   "lodMetin": "1",
+   "pasif": false,
+   "rezerv": false,
+   "raporHatti": "İçerik Şefi",
+   "gorev": "Hayvan Shorts kanalı. Üretim Director'da, yükleme Lumi'de, her yükleme Berkehan'ın sözüyle. Oda: Hayvaniçgüdü / EvcilShorts.",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   },
+   "raporId": "icerik-sefi",
+   "belirsiz": true
+  },
+  {
+   "id": "copy-humanizer",
+   "ad": "Copy Humanizer",
+   "layer": "as",
+   "branch": "buyume",
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "müdür",
+   "rank": 3,
+   "lod": "1",
+   "yerLod": null,
+   "lodMetin": "1",
+   "pasif": false,
+   "rezerv": false,
+   "raporHatti": "İçerik Şefi",
+   "gorev": "Editoryal: taslak yazımı ve sadeleştirme.",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   },
+   "raporId": "icerik-sefi",
+   "belirsiz": true
+  },
+  {
+   "id": "advertising-and-performance-marketing-agent",
+   "ad": "Advertising and Performance Marketing Agent",
+   "layer": "as",
+   "branch": "buyume",
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "müdür",
+   "rank": 3,
+   "lod": "1",
+   "yerLod": null,
+   "lodMetin": "1",
+   "pasif": false,
+   "rezerv": false,
+   "raporHatti": "Distro Bot",
+   "gorev": "Yalnızca ücretli büyüme (Ads, GA4). Kampanya planı Distro'nun paketine girer; harcama ve hesap açma Berkehan'ın sözüyle.",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   },
+   "raporId": "distro-bot-distribution-desk",
+   "belirsiz": true
+  },
+  {
+   "id": "seo-aeo-desk",
+   "ad": "SEO & AEO Desk",
+   "layer": "as",
+   "branch": "buyume",
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "müdür",
+   "rank": 3,
+   "lod": "1",
+   "yerLod": null,
+   "lodMetin": "1",
+   "pasif": false,
+   "rezerv": false,
+   "raporHatti": "İçerik Şefi",
+   "gorev": "Arama ve yapay zekâ cevapları için konu ve brief.",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   },
+   "raporId": "icerik-sefi",
+   "belirsiz": true
+  },
+  {
+   "id": "manset-masasi",
+   "ad": "Manşet Masası",
+   "layer": "as",
+   "branch": "buyume",
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "uzman",
+   "rank": 4,
+   "lod": "1",
+   "yerLod": null,
+   "lodMetin": "1",
+   "pasif": false,
+   "rezerv": false,
+   "raporHatti": "İçerik Şefi",
+   "gorev": "Günlük konu taraması ve brief'ler.",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   },
+   "raporId": "icerik-sefi",
+   "belirsiz": true
+  },
+  {
+   "id": "video-editor",
+   "ad": "Video Editor",
+   "layer": "as",
+   "branch": "buyume",
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "uzman",
+   "rank": 4,
+   "lod": "1",
+   "yerLod": null,
+   "lodMetin": "1",
+   "pasif": false,
+   "rezerv": false,
+   "raporHatti": "Director",
+   "gorev": "Kurgu.",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   },
+   "raporId": "director"
+  },
+  {
+   "id": "stills-clips-desk",
+   "ad": "Stills & Clips Desk",
+   "layer": "as",
+   "branch": "buyume",
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "uzman",
+   "rank": 4,
+   "lod": "1",
+   "yerLod": null,
+   "lodMetin": "1",
+   "pasif": false,
+   "rezerv": false,
+   "raporHatti": "Director",
+   "gorev": "Kapak, küçük resim, kısa kesit.",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   },
+   "raporId": "director"
+  },
+  {
+   "id": "direkt",
+   "ad": "Direkt",
+   "layer": "as",
+   "branch": "buyume",
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "uzman (pasif)",
+   "rank": 4,
+   "lod": null,
+   "yerLod": null,
+   "lodMetin": "—",
+   "pasif": true,
+   "rezerv": false,
+   "raporHatti": "Director",
+   "gorev": "Director'ın kopyası, pasife alındı. Buffer'dan paylaşım yetkisi yok. Emeklilik kararı Berkehan'ın.",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 0,
+    "pasif": 1
+   },
+   "raporId": "director",
+   "belirsiz": true
+  },
+  {
+   "id": "gelir-fikirleri-kesif-masasi",
+   "ad": "Gelir Fikirleri Keşif Masası",
+   "layer": "as",
+   "branch": "gelir",
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "GMY",
+   "rank": 1,
+   "lod": "1",
+   "yerLod": null,
+   "lodMetin": "1",
+   "pasif": false,
+   "rezerv": false,
+   "raporHatti": "Lumi",
+   "gorev": "Gelir şefi: kanıtlı fikir, maliyet, ilk adım. Para harcamaz, hesap açmaz.",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   },
+   "raporId": "lumi"
+  },
+  {
+   "id": "dis-klinigi-sefi",
+   "ad": "Diş Kliniği Şefi",
+   "layer": "as",
+   "branch": "gelir",
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "direktör",
+   "rank": 2,
+   "lod": "1",
+   "yerLod": null,
+   "lodMetin": "1",
+   "pasif": false,
+   "rezerv": false,
+   "raporHatti": "Gelir Fikirleri",
+   "gorev": "Diş kliniği otomasyon pilotu. Hasta ve sağlık verisi dışarı çıkmaz. Oda: Diş Kliniği.",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   },
+   "raporId": "gelir-fikirleri-kesif-masasi",
+   "belirsiz": true
+  },
+  {
+   "id": "gtm-loop-closer",
+   "ad": "GTM Loop Closer",
+   "layer": "as",
+   "branch": "gelir",
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "uzman (pasif)",
+   "rank": 4,
+   "lod": null,
+   "yerLod": null,
+   "lodMetin": "—",
+   "pasif": true,
+   "rezerv": false,
+   "raporHatti": "Gelir Fikirleri",
+   "gorev": "Şablon, CRM yok. CRM kurulursa açılır.",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 0,
+    "pasif": 1
+   },
+   "raporId": "gelir-fikirleri-kesif-masasi",
+   "belirsiz": true
+  },
+  {
+   "id": "pipeline-pulse",
+   "ad": "Pipeline Pulse",
+   "layer": "as",
+   "branch": "gelir",
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "uzman (pasif)",
+   "rank": 4,
+   "lod": null,
+   "yerLod": null,
+   "lodMetin": "—",
+   "pasif": true,
+   "rezerv": false,
+   "raporHatti": "Gelir Fikirleri",
+   "gorev": "Şablon, CRM yok. CRM kurulursa açılır.",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 0,
+    "pasif": 1
+   },
+   "raporId": "gelir-fikirleri-kesif-masasi",
+   "belirsiz": true
+  },
+  {
+   "id": "event-request-desk",
+   "ad": "Event Request Desk",
+   "layer": "as",
+   "branch": "gelir",
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "uzman (pasif)",
+   "rank": 4,
+   "lod": null,
+   "yerLod": null,
+   "lodMetin": "—",
+   "pasif": true,
+   "rezerv": false,
+   "raporHatti": "Gelir Fikirleri",
+   "gorev": "Şablon; etkinlik talebi akışı yok.",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 0,
+    "pasif": 1
+   },
+   "raporId": "gelir-fikirleri-kesif-masasi",
+   "belirsiz": true
+  },
+  {
+   "id": "planlama",
+   "ad": "Planlama",
+   "layer": "as",
+   "branch": "operasyon",
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "GMY",
+   "rank": 1,
+   "lod": "1",
+   "yerLod": null,
+   "lodMetin": "1",
+   "pasif": false,
+   "rezerv": false,
+   "raporHatti": "Lumi",
+   "gorev": "Operasyon & Ofis şefi (ortak hizmet): takvim, günlük plan, son tarihler.",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   },
+   "raporId": "lumi"
+  },
+  {
+   "id": "e-posta",
+   "ad": "E-posta",
+   "layer": "as",
+   "branch": "operasyon",
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "müdür",
+   "rank": 3,
+   "lod": "1",
+   "yerLod": null,
+   "lodMetin": "1",
+   "pasif": false,
+   "rezerv": false,
+   "raporHatti": "Planlama",
+   "gorev": "Gmail tarama, özet, yanıt taslağı. Kendisi göndermez.",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   },
+   "raporId": "planlama",
+   "belirsiz": true
+  },
+  {
+   "id": "basvurular",
+   "ad": "Başvurular",
+   "layer": "as",
+   "branch": "operasyon",
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "müdür",
+   "rank": 3,
+   "lod": "1",
+   "yerLod": null,
+   "lodMetin": "1",
+   "pasif": false,
+   "rezerv": false,
+   "raporHatti": "Planlama",
+   "gorev": "Resmi başvuru ve süre takibi. Gönderim Berkehan'ın sözüyle.",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   },
+   "raporId": "planlama",
+   "belirsiz": true
+  },
+  {
+   "id": "projects-manager",
+   "ad": "Projects Manager",
+   "layer": "as",
+   "branch": "operasyon",
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "uzman",
+   "rank": 4,
+   "lod": "1",
+   "yerLod": null,
+   "lodMetin": "1",
+   "pasif": false,
+   "rezerv": false,
+   "raporHatti": "Planlama",
+   "gorev": "AKTİF (v3). Product manager hattı: Notion proje panosu, proje satırı ve görev dağılımı (Lumi'nin aldığı, Alfred'e verilen). Uzman işi yapmaz, karar vermez.",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   },
+   "raporId": "planlama",
+   "belirsiz": true
+  },
+  {
+   "id": "office-ops-desk",
+   "ad": "Office Ops Desk",
+   "layer": "as",
+   "branch": "operasyon",
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "uzman (pasif)",
+   "rank": 4,
+   "lod": null,
+   "yerLod": null,
+   "lodMetin": "—",
+   "pasif": true,
+   "rezerv": false,
+   "raporHatti": "Planlama",
+   "gorev": "Şablon; 4 mesaj.",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 0,
+    "pasif": 1
+   },
+   "raporId": "planlama",
+   "belirsiz": true
+  },
+  {
+   "id": "dr-eggbot",
+   "ad": "dr eggbot",
+   "layer": "as",
+   "branch": "operasyon",
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "uzman (pasif)",
+   "rank": 4,
+   "lod": null,
+   "yerLod": null,
+   "lodMetin": "—",
+   "pasif": true,
+   "rezerv": false,
+   "raporHatti": "Planlama",
+   "gorev": "Ajan fabrikası. Yeni bot yalnızca Berkehan'ın açık sözüyle; Alfred'den çıkarıldı.",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 0,
+    "pasif": 1
+   },
+   "raporId": "planlama",
+   "belirsiz": true
+  },
+  {
+   "id": "import-bot",
+   "ad": "Import Bot",
+   "layer": "as",
+   "branch": "operasyon",
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "uzman (pasif)",
+   "rank": 4,
+   "lod": null,
+   "yerLod": null,
+   "lodMetin": "—",
+   "pasif": true,
+   "rezerv": false,
+   "raporHatti": "Planlama",
+   "gorev": "Taşıma işi bitti, arşiv.",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 0,
+    "pasif": 1
+   },
+   "raporId": "planlama",
+   "belirsiz": true
+  },
+  {
+   "id": "jarvis-argus-sefi",
+   "ad": "Jarvis/ARGUS Şefi",
+   "layer": "disi",
+   "branch": "kisisel",
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "GMY (vekil)",
+   "rank": 1,
+   "lod": "1",
+   "yerLod": null,
+   "lodMetin": "1",
+   "pasif": false,
+   "rezerv": false,
+   "raporHatti": "Lumi",
+   "gorev": "Kişisel kolun vekil GMY'si: yerel Jarvis asistanı ve ARGUS trader. Canlı işlem Berkehan'ın sözüyle; rakamlar dışarı çıkmaz. Oda: Jarvis / ARGUS.",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   },
+   "raporId": "lumi"
+  },
+  {
+   "id": "jarvis-asistan-gelistirme-atolyesi",
+   "ad": "Jarvis Asistan Geliştirme Atölyesi",
+   "layer": "disi",
+   "branch": "kisisel",
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "uzman",
+   "rank": 4,
+   "lod": "1",
+   "yerLod": null,
+   "lodMetin": "1",
+   "pasif": false,
+   "rezerv": false,
+   "raporHatti": "Jarvis/ARGUS Şefi",
+   "gorev": "Jarvis'e araç ekler; dalda çalışır, PR açar.",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   },
+   "raporId": "jarvis-argus-sefi",
+   "belirsiz": true
+  },
+  {
+   "id": "soy-kutugu-sefi",
+   "ad": "Soy Kütüğü Şefi",
+   "layer": "disi",
+   "branch": "kisisel",
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "direktör",
+   "rank": 2,
+   "lod": "1",
+   "yerLod": null,
+   "lodMetin": "1",
+   "pasif": false,
+   "rezerv": false,
+   "raporHatti": "Jarvis/ARGUS Şefi",
+   "gorev": "Budak ailesi soy kütüğü. Aile verisi dernek ya da AŞ dosyalarına girmez. Oda: Soy Kütüğü Ekibi.",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   },
+   "raporId": "jarvis-argus-sefi",
+   "belirsiz": true
+  },
+  {
+   "id": "osmanli-arsivi-soy-arastirmacisi",
+   "ad": "Osmanlı Arşivi Soy Araştırmacısı",
+   "layer": "disi",
+   "branch": "kisisel",
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "uzman",
+   "rank": 4,
+   "lod": "1",
+   "yerLod": null,
+   "lodMetin": "1",
+   "pasif": false,
+   "rezerv": false,
+   "raporHatti": "Soy Kütüğü Şefi",
+   "gorev": "Devlet Arşivleri araştırması, her bağ belgeyle.",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   },
+   "raporId": "soy-kutugu-sefi",
+   "belirsiz": true
+  },
+  {
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "uzman",
+   "rank": 4,
+   "yerLod": null,
+   "pasif": false,
+   "rezerv": false,
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   },
+   "id": "godot-muhendisi",
+   "ad": "Godot Mühendisi",
+   "layer": "as",
+   "branch": "urun",
+   "lod": "1",
+   "lodMetin": "1",
+   "raporHatti": "Lingxi's Engineer Bot",
+   "gorev": "Lingxi altındaki Godot işi. Yaşam Maratonu Şefi bu işi taşımaz.",
+   "raporId": "lingxi-s-engineer-bot"
+  },
+  {
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "uzman",
+   "rank": 4,
+   "yerLod": null,
+   "pasif": false,
+   "rezerv": false,
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   },
+   "id": "3b-ve-arayuz-muhendisi",
+   "ad": "3B ve Arayüz Mühendisi",
+   "layer": "as",
+   "branch": "urun",
+   "lod": "1",
+   "lodMetin": "1",
+   "raporHatti": "Lingxi's Engineer Bot",
+   "gorev": "Lingxi altındaki üç boyutlu sahne ve arayüz işi.",
+   "raporId": "lingxi-s-engineer-bot"
+  },
+  {
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "uzman",
+   "rank": 4,
+   "yerLod": null,
+   "pasif": false,
+   "rezerv": false,
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   },
+   "id": "pr-teslim-masasi",
+   "ad": "PR Teslim Masası",
+   "layer": "as",
+   "branch": "urun",
+   "lod": "1",
+   "lodMetin": "1",
+   "raporHatti": "Lingxi's Engineer Bot",
+   "gorev": "Lingxi altındaki PR teslim takibi. Kendi PR'ını onaylamaz.",
+   "raporId": "lingxi-s-engineer-bot"
+  },
+  {
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "uzman",
+   "rank": 4,
+   "yerLod": null,
+   "pasif": false,
+   "rezerv": false,
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   },
+   "id": "on-tarama",
+   "ad": "Ön Tarama",
+   "layer": "dernek",
+   "branch": "guvence",
+   "lod": "3",
+   "lodMetin": "3",
+   "raporHatti": "Validatör",
+   "gorev": "Validatör'e bağlı ön tarama. Tek alıcı Validatör'dür.",
+   "raporId": "validator"
+  },
+  {
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "Dernek YK Başkan Yardımcısı (3/6)",
+   "rank": 4,
+   "yerLod": null,
+   "pasif": false,
+   "rezerv": false,
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   },
+   "id": "uyelik-gonullu-yardimcisi",
+   "ad": "3/6 Üyelik ve Gönüllü Yardımcısı",
+   "layer": "dernek",
+   "branch": "dernek-kolu",
+   "lod": "1",
+   "lodMetin": "1",
+   "raporHatti": "Rex (başkanlık onayı)",
+   "gorev": "Üyelik ve gönüllü işleri. Rex'e hesap verir.",
+   "raporId": "rex"
+  },
+  {
+   "tur": "bot",
+   "kaynakta": true,
+   "unvan": "Dernek YK Başkan Yardımcısı (4/6)",
+   "rank": 4,
+   "yerLod": null,
+   "pasif": false,
+   "rezerv": false,
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   },
+   "id": "mali-seffaflik-yardimcisi",
+   "ad": "4/6 Mali Şeffaflık Yardımcısı",
+   "layer": "dernek",
+   "branch": "dernek-kolu",
+   "lod": "1",
+   "lodMetin": "1",
+   "raporHatti": "Rex (başkanlık onayı); Lumi'ye bilgi",
+   "gorev": "Mali şeffaflık notları. Rex'e hesap verir; Lumi'ye bilgi gider.",
+   "raporId": "rex"
+  }
+ ],
+ "links": [
+  {
+   "kaynak": "berkehan",
+   "hedef": "lumi",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: Lumi → Berkehan"
+    }
+   ]
+  },
+  {
+   "kaynak": "berkehan",
+   "hedef": "kalite-otomasyon-sefi",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: Kalite & Otomasyon Şefi → Berkehan"
+    }
+   ]
+  },
+  {
+   "kaynak": "kalite-otomasyon-sefi",
+   "hedef": "lumi",
+   "tip": "yatay",
+   "iliskiler": [
+    {
+     "tur": "cc",
+     "etiket": "cc"
+    }
+   ]
+  },
+  {
+   "kaynak": "berkehan",
+   "hedef": "alfred",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: Alfred → Berkehan"
+    },
+    {
+     "tur": "denetim",
+     "etiket": "Üretici-denetçi haritası: Alfred işini Berkehan denetler"
+    }
+   ]
+  },
+  {
+   "kaynak": "alfred",
+   "hedef": "lumi",
+   "tip": "yatay",
+   "iliskiler": [
+    {
+     "tur": "cc",
+     "etiket": "cc"
+    }
+   ]
+  },
+  {
+   "kaynak": "berkehan",
+   "hedef": "cihaz-guvenligi-kontrol-masasi",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: Cihaz Güvenliği Kontrol Masası → Berkehan"
+    }
+   ]
+  },
+  {
+   "kaynak": "cihaz-guvenligi-kontrol-masasi",
+   "hedef": "lumi",
+   "tip": "yatay",
+   "iliskiler": [
+    {
+     "tur": "cc",
+     "etiket": "cc"
+    }
+   ]
+  },
+  {
+   "kaynak": "kalite-otomasyon-sefi",
+   "hedef": "dogrulama",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: Doğrulama → Kalite & Otomasyon Şefi"
+    },
+    {
+     "tur": "denetim",
+     "etiket": "Üretici-denetçi haritası: Doğrulama işini Kalite & Otomasyon Şefi denetler"
+    }
+   ]
+  },
+  {
+   "kaynak": "kalite-otomasyon-sefi",
+   "hedef": "qa-bot",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: QA bot → Kalite & Otomasyon Şefi"
+    },
+    {
+     "tur": "denetim",
+     "etiket": "Üretici-denetçi haritası: QA bot işini Kalite & Otomasyon Şefi denetler"
+    }
+   ]
+  },
+  {
+   "kaynak": "kalite-otomasyon-sefi",
+   "hedef": "validator",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: Validatör → Kalite & Otomasyon Şefi"
+    },
+    {
+     "tur": "denetim",
+     "etiket": "Üretici-denetçi haritası: Validatör işini Kalite & Otomasyon Şefi denetler"
+    }
+   ]
+  },
+  {
+   "kaynak": "kalite-otomasyon-sefi",
+   "hedef": "nightly-audit-engineer",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: Nightly Audit Engineer → Kalite & Otomasyon Şefi"
+    },
+    {
+     "tur": "denetim",
+     "etiket": "Üretici-denetçi haritası: Nightly Audit Engineer işini Kalite & Otomasyon Şefi denetler"
+    }
+   ]
+  },
+  {
+   "kaynak": "berkehan",
+   "hedef": "teftis-kolu",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: Teftiş Kolu → Berkehan"
+    },
+    {
+     "tur": "denetim",
+     "etiket": "Üretici-denetçi haritası: Teftiş Kolu işini Berkehan denetler"
+    }
+   ]
+  },
+  {
+   "kaynak": "kalite-otomasyon-sefi",
+   "hedef": "startup-qa-bot",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: Startup QA Bot → Kalite & Otomasyon Şefi"
+    },
+    {
+     "tur": "denetim",
+     "etiket": "Üretici-denetçi haritası: Startup QA Bot işini Kalite & Otomasyon Şefi denetler"
+    }
+   ]
+  },
+  {
+   "kaynak": "kalite-otomasyon-sefi",
+   "hedef": "aml-uyumluluk",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: AML Uyumluluk → Kalite & Otomasyon Şefi"
+    }
+   ]
+  },
+  {
+   "kaynak": "berkehan",
+   "hedef": "rex",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: Rex → Berkehan"
+    }
+   ]
+  },
+  {
+   "kaynak": "rex",
+   "hedef": "regspawn-sefi",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: regSpawn Şefi → Rex"
+    }
+   ]
+  },
+  {
+   "kaynak": "regspawn-sefi",
+   "hedef": "lumi",
+   "tip": "yatay",
+   "iliskiler": [
+    {
+     "tur": "bilgi",
+     "etiket": "Yalnızca bilgi"
+    }
+   ]
+  },
+  {
+   "kaynak": "rex",
+   "hedef": "dernek-program-yardimcisi",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: 1/6 Dernek Program Yardımcısı → Rex"
+    }
+   ]
+  },
+  {
+   "kaynak": "rex",
+   "hedef": "denetim-destek-yardimcisi",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: 2/6 Denetim Destek Yardımcısı → Rex"
+    }
+   ]
+  },
+  {
+   "kaynak": "lumi",
+   "hedef": "gece-nobeti",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: Gece Nöbeti → Lumi"
+    }
+   ]
+  },
+  {
+   "kaynak": "lumi",
+   "hedef": "operasyon",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: Operasyon → Lumi"
+    }
+   ]
+  },
+  {
+   "kaynak": "rex",
+   "hedef": "not-ve-iletisim",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: 5/6 Not ve İletişim → Rex"
+    }
+   ]
+  },
+  {
+   "kaynak": "not-ve-iletisim",
+   "hedef": "lumi",
+   "tip": "yatay",
+   "iliskiler": [
+    {
+     "tur": "bilgi",
+     "etiket": "Yalnızca bilgi"
+    }
+   ]
+  },
+  {
+   "kaynak": "rex",
+   "hedef": "kalite-kolu-yardimcisi",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: 6/6 Kalite Kolu Yardımcısı → Rex"
+    }
+   ]
+  },
+  {
+   "kaynak": "lumi",
+   "hedef": "lingxi-s-engineer-bot",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: Lingxi's Engineer Bot → Lumi"
+    }
+   ]
+  },
+  {
+   "kaynak": "lingxi-s-engineer-bot",
+   "hedef": "newsmatrix",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: NewsMatrix → Lingxi's Engineer Bot"
+    }
+   ]
+  },
+  {
+   "kaynak": "lingxi-s-engineer-bot",
+   "hedef": "uyum-ve-aml-masasi",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: Uyum ve AML Masası → Lingxi's Engineer Bot"
+    }
+   ]
+  },
+  {
+   "kaynak": "lingxi-s-engineer-bot",
+   "hedef": "yasam-maratonu-sefi",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: Yaşam Maratonu Şefi → Lingxi's Engineer Bot"
+    }
+   ]
+  },
+  {
+   "kaynak": "lumi",
+   "hedef": "qc-botu",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: QC Kontrolörü → Lumi"
+    }
+   ]
+  },
+  {
+   "kaynak": "lumi",
+   "hedef": "qr-botu",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: QR, Quality Review → Lumi"
+    }
+   ]
+  },
+  {
+   "kaynak": "lingxi-s-engineer-bot",
+   "hedef": "tinkabot",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: tinkabot → Lingxi's Engineer Bot"
+    }
+   ]
+  },
+  {
+   "kaynak": "lumi",
+   "hedef": "icerik-sefi",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: İçerik Şefi → Lumi"
+    }
+   ]
+  },
+  {
+   "kaynak": "icerik-sefi",
+   "hedef": "distro-bot-distribution-desk",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: Distro Bot · Distribution Desk → İçerik Şefi"
+    }
+   ]
+  },
+  {
+   "kaynak": "icerik-sefi",
+   "hedef": "director",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: Director → İçerik Şefi"
+    }
+   ]
+  },
+  {
+   "kaynak": "icerik-sefi",
+   "hedef": "hayvanicgudu-sefi",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: Hayvaniçgüdü Şefi → İçerik Şefi"
+    }
+   ]
+  },
+  {
+   "kaynak": "icerik-sefi",
+   "hedef": "copy-humanizer",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: Copy Humanizer → İçerik Şefi"
+    }
+   ]
+  },
+  {
+   "kaynak": "distro-bot-distribution-desk",
+   "hedef": "advertising-and-performance-marketing-agent",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: Advertising and Performance Marketing Agent → Distro Bot · Distribution Desk"
+    }
+   ]
+  },
+  {
+   "kaynak": "icerik-sefi",
+   "hedef": "seo-aeo-desk",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: SEO & AEO Desk → İçerik Şefi"
+    }
+   ]
+  },
+  {
+   "kaynak": "icerik-sefi",
+   "hedef": "manset-masasi",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: Manşet Masası → İçerik Şefi"
+    }
+   ]
+  },
+  {
+   "kaynak": "director",
+   "hedef": "video-editor",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: Video Editor → Director"
+    }
+   ]
+  },
+  {
+   "kaynak": "director",
+   "hedef": "stills-clips-desk",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: Stills & Clips Desk → Director"
+    }
+   ]
+  },
+  {
+   "kaynak": "director",
+   "hedef": "direkt",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: Direkt → Director"
+    }
+   ]
+  },
+  {
+   "kaynak": "lumi",
+   "hedef": "gelir-fikirleri-kesif-masasi",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: Gelir Fikirleri Keşif Masası → Lumi"
+    }
+   ]
+  },
+  {
+   "kaynak": "gelir-fikirleri-kesif-masasi",
+   "hedef": "dis-klinigi-sefi",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: Diş Kliniği Şefi → Gelir Fikirleri Keşif Masası"
+    }
+   ]
+  },
+  {
+   "kaynak": "gelir-fikirleri-kesif-masasi",
+   "hedef": "gtm-loop-closer",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: GTM Loop Closer → Gelir Fikirleri Keşif Masası"
+    }
+   ]
+  },
+  {
+   "kaynak": "gelir-fikirleri-kesif-masasi",
+   "hedef": "pipeline-pulse",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: Pipeline Pulse → Gelir Fikirleri Keşif Masası"
+    }
+   ]
+  },
+  {
+   "kaynak": "gelir-fikirleri-kesif-masasi",
+   "hedef": "event-request-desk",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: Event Request Desk → Gelir Fikirleri Keşif Masası"
+    }
+   ]
+  },
+  {
+   "kaynak": "lumi",
+   "hedef": "planlama",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: Planlama → Lumi"
+    }
+   ]
+  },
+  {
+   "kaynak": "planlama",
+   "hedef": "e-posta",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: E-posta → Planlama"
+    }
+   ]
+  },
+  {
+   "kaynak": "planlama",
+   "hedef": "basvurular",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: Başvurular → Planlama"
+    }
+   ]
+  },
+  {
+   "kaynak": "planlama",
+   "hedef": "projects-manager",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: Projects Manager → Planlama"
+    }
+   ]
+  },
+  {
+   "kaynak": "planlama",
+   "hedef": "office-ops-desk",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: Office Ops Desk → Planlama"
+    }
+   ]
+  },
+  {
+   "kaynak": "planlama",
+   "hedef": "dr-eggbot",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: dr eggbot → Planlama"
+    }
+   ]
+  },
+  {
+   "kaynak": "planlama",
+   "hedef": "import-bot",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: Import Bot → Planlama"
+    }
+   ]
+  },
+  {
+   "kaynak": "lumi",
+   "hedef": "jarvis-argus-sefi",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: Jarvis/ARGUS Şefi → Lumi"
+    }
+   ]
+  },
+  {
+   "kaynak": "jarvis-argus-sefi",
+   "hedef": "jarvis-asistan-gelistirme-atolyesi",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: Jarvis Asistan Geliştirme Atölyesi → Jarvis/ARGUS Şefi"
+    }
+   ]
+  },
+  {
+   "kaynak": "jarvis-argus-sefi",
+   "hedef": "soy-kutugu-sefi",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: Soy Kütüğü Şefi → Jarvis/ARGUS Şefi"
+    }
+   ]
+  },
+  {
+   "kaynak": "soy-kutugu-sefi",
+   "hedef": "osmanli-arsivi-soy-arastirmacisi",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: Osmanlı Arşivi Soy Araştırmacısı → Soy Kütüğü Şefi"
+    }
+   ]
+  },
+  {
+   "kaynak": "dogrulama",
+   "hedef": "icerik-sefi",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "denetim",
+     "etiket": "Üretici-denetçi haritası: İçerik Şefi işini Doğrulama denetler"
+    }
+   ]
+  },
+  {
+   "kaynak": "dogrulama",
+   "hedef": "distro-bot-distribution-desk",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "denetim",
+     "etiket": "Üretici-denetçi haritası: Distro Bot · Distribution Desk işini Doğrulama denetler"
+    }
+   ]
+  },
+  {
+   "kaynak": "dogrulama",
+   "hedef": "hayvanicgudu-sefi",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "denetim",
+     "etiket": "Üretici-denetçi haritası: Hayvaniçgüdü Şefi işini Doğrulama denetler"
+    }
+   ]
+  },
+  {
+   "kaynak": "dogrulama",
+   "hedef": "copy-humanizer",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "denetim",
+     "etiket": "Üretici-denetçi haritası: Copy Humanizer işini Doğrulama denetler"
+    }
+   ]
+  },
+  {
+   "kaynak": "dogrulama",
+   "hedef": "advertising-and-performance-marketing-agent",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "denetim",
+     "etiket": "Üretici-denetçi haritası: Advertising and Performance Marketing Agent işini Doğrulama denetler"
+    }
+   ]
+  },
+  {
+   "kaynak": "dogrulama",
+   "hedef": "seo-aeo-desk",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "denetim",
+     "etiket": "Üretici-denetçi haritası: SEO & AEO Desk işini Doğrulama denetler"
+    }
+   ]
+  },
+  {
+   "kaynak": "dogrulama",
+   "hedef": "manset-masasi",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "denetim",
+     "etiket": "Üretici-denetçi haritası: Manşet Masası işini Doğrulama denetler"
+    }
+   ]
+  },
+  {
+   "kaynak": "qa-bot",
+   "hedef": "lingxi-s-engineer-bot",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "denetim",
+     "etiket": "Üretici-denetçi haritası: Lingxi's Engineer Bot işini QA bot denetler"
+    }
+   ]
+  },
+  {
+   "kaynak": "qa-bot",
+   "hedef": "newsmatrix",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "denetim",
+     "etiket": "Üretici-denetçi haritası: NewsMatrix işini QA bot denetler"
+    }
+   ]
+  },
+  {
+   "kaynak": "qa-bot",
+   "hedef": "uyum-ve-aml-masasi",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "denetim",
+     "etiket": "Üretici-denetçi haritası: Uyum ve AML Masası işini QA bot denetler"
+    }
+   ]
+  },
+  {
+   "kaynak": "qa-bot",
+   "hedef": "yasam-maratonu-sefi",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "denetim",
+     "etiket": "Üretici-denetçi haritası: Yaşam Maratonu Şefi işini QA bot denetler"
+    }
+   ]
+  },
+  {
+   "kaynak": "qa-bot",
+   "hedef": "jarvis-asistan-gelistirme-atolyesi",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "denetim",
+     "etiket": "Üretici-denetçi haritası: Jarvis Asistan Geliştirme Atölyesi işini QA bot denetler"
+    }
+   ]
+  },
+  {
+   "kaynak": "validator",
+   "hedef": "lingxi-s-engineer-bot",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "denetim",
+     "etiket": "Üretici-denetçi haritası: Lingxi's Engineer Bot işini Validatör denetler"
+    }
+   ]
+  },
+  {
+   "kaynak": "validator",
+   "hedef": "newsmatrix",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "denetim",
+     "etiket": "Üretici-denetçi haritası: NewsMatrix işini Validatör denetler"
+    }
+   ]
+  },
+  {
+   "kaynak": "validator",
+   "hedef": "uyum-ve-aml-masasi",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "denetim",
+     "etiket": "Üretici-denetçi haritası: Uyum ve AML Masası işini Validatör denetler"
+    }
+   ]
+  },
+  {
+   "kaynak": "validator",
+   "hedef": "yasam-maratonu-sefi",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "denetim",
+     "etiket": "Üretici-denetçi haritası: Yaşam Maratonu Şefi işini Validatör denetler"
+    }
+   ]
+  },
+  {
+   "kaynak": "validator",
+   "hedef": "jarvis-asistan-gelistirme-atolyesi",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "denetim",
+     "etiket": "Üretici-denetçi haritası: Jarvis Asistan Geliştirme Atölyesi işini Validatör denetler"
+    }
+   ]
+  },
+  {
+   "kaynak": "dogrulama",
+   "hedef": "uyum-ve-aml-masasi",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "denetim",
+     "etiket": "Üretici-denetçi haritası: Uyum ve AML Masası işini Doğrulama denetler"
+    }
+   ]
+  },
+  {
+   "kaynak": "dogrulama",
+   "hedef": "qc-botu",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "denetim",
+     "etiket": "Üretici-denetçi haritası: QC Kontrolörü işini Doğrulama denetler"
+    }
+   ]
+  },
+  {
+   "kaynak": "dogrulama",
+   "hedef": "qr-botu",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "denetim",
+     "etiket": "Üretici-denetçi haritası: QR, Quality Review işini Doğrulama denetler"
+    }
+   ]
+  },
+  {
+   "kaynak": "qa-bot",
+   "hedef": "qc-botu",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "denetim",
+     "etiket": "Üretici-denetçi haritası: QC Kontrolörü işini QA bot denetler"
+    }
+   ]
+  },
+  {
+   "kaynak": "qa-bot",
+   "hedef": "qr-botu",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "denetim",
+     "etiket": "Üretici-denetçi haritası: QR, Quality Review işini QA bot denetler"
+    }
+   ]
+  },
+  {
+   "kaynak": "validator",
+   "hedef": "qc-botu",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "denetim",
+     "etiket": "Üretici-denetçi haritası: QC Kontrolörü işini Validatör denetler"
+    }
+   ]
+  },
+  {
+   "kaynak": "validator",
+   "hedef": "qr-botu",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "denetim",
+     "etiket": "Üretici-denetçi haritası: QR, Quality Review işini Validatör denetler"
+    }
+   ]
+  },
+  {
+   "kaynak": "alfred",
+   "hedef": "validator",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "denetim",
+     "etiket": "Üretici-denetçi haritası: Validatör işini Alfred denetler"
+    }
+   ]
+  },
+  {
+   "kaynak": "alfred",
+   "hedef": "nightly-audit-engineer",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "denetim",
+     "etiket": "Üretici-denetçi haritası: Nightly Audit Engineer işini Alfred denetler"
+    }
+   ]
+  },
+  {
+   "kaynak": "alfred",
+   "hedef": "teftis-kolu",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "denetim",
+     "etiket": "Üretici-denetçi haritası: Teftiş Kolu işini Alfred denetler"
+    }
+   ]
+  },
+  {
+   "kaynak": "teftis-kolu",
+   "hedef": "validator",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "denetim",
+     "etiket": "Üretici-denetçi haritası: Validatör işini Teftiş Kolu denetler"
+    }
+   ]
+  },
+  {
+   "kaynak": "teftis-kolu",
+   "hedef": "nightly-audit-engineer",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "denetim",
+     "etiket": "Üretici-denetçi haritası: Nightly Audit Engineer işini Teftiş Kolu denetler"
+    }
+   ]
+  },
+  {
+   "kaynak": "berkehan",
+   "hedef": "uyum-ve-aml-masasi",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "denetim",
+     "etiket": "Üretici-denetçi haritası: Uyum ve AML Masası işini Berkehan denetler"
+    }
+   ]
+  },
+  {
+   "kaynak": "aml-uyumluluk",
+   "hedef": "uyum-ve-aml-masasi",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "denetim",
+     "etiket": "Üretici-denetçi haritası: Uyum ve AML Masası işini AML Uyumluluk denetler"
+    }
+   ]
+  },
+  {
+   "kaynak": "kalite-otomasyon-sefi",
+   "hedef": "lumi",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "denetim",
+     "etiket": "Üretici-denetçi haritası: Lumi işini Kalite & Otomasyon Şefi denetler"
+    }
+   ]
+  },
+  {
+   "kaynak": "kalite-otomasyon-sefi",
+   "hedef": "planlama",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "denetim",
+     "etiket": "Üretici-denetçi haritası: Planlama işini Kalite & Otomasyon Şefi denetler"
+    }
+   ]
+  },
+  {
+   "kaynak": "kalite-otomasyon-sefi",
+   "hedef": "e-posta",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "denetim",
+     "etiket": "Üretici-denetçi haritası: E-posta işini Kalite & Otomasyon Şefi denetler"
+    }
+   ]
+  },
+  {
+   "kaynak": "kalite-otomasyon-sefi",
+   "hedef": "basvurular",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "denetim",
+     "etiket": "Üretici-denetçi haritası: Başvurular işini Kalite & Otomasyon Şefi denetler"
+    }
+   ]
+  },
+  {
+   "kaynak": "kalite-otomasyon-sefi",
+   "hedef": "projects-manager",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "denetim",
+     "etiket": "Üretici-denetçi haritası: Projects Manager işini Kalite & Otomasyon Şefi denetler"
+    }
+   ]
+  },
+  {
+   "kaynak": "alfred",
+   "hedef": "lumi",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "denetim",
+     "etiket": "Üretici-denetçi haritası: Lumi işini Alfred denetler"
+    }
+   ]
+  },
+  {
+   "kaynak": "alfred",
+   "hedef": "planlama",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "denetim",
+     "etiket": "Üretici-denetçi haritası: Planlama işini Alfred denetler"
+    }
+   ]
+  },
+  {
+   "kaynak": "alfred",
+   "hedef": "e-posta",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "denetim",
+     "etiket": "Üretici-denetçi haritası: E-posta işini Alfred denetler"
+    }
+   ]
+  },
+  {
+   "kaynak": "alfred",
+   "hedef": "basvurular",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "denetim",
+     "etiket": "Üretici-denetçi haritası: Başvurular işini Alfred denetler"
+    }
+   ]
+  },
+  {
+   "kaynak": "alfred",
+   "hedef": "projects-manager",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "denetim",
+     "etiket": "Üretici-denetçi haritası: Projects Manager işini Alfred denetler"
+    }
+   ]
+  },
+  {
+   "kaynak": "alfred",
+   "hedef": "kalite-otomasyon-sefi",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "denetim",
+     "etiket": "Üretici-denetçi haritası: Kalite & Otomasyon Şefi işini Alfred denetler"
+    }
+   ]
+  },
+  {
+   "kaynak": "alfred",
+   "hedef": "cihaz-guvenligi-kontrol-masasi",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "denetim",
+     "etiket": "Üretici-denetçi haritası: Cihaz Güvenliği Kontrol Masası işini Alfred denetler"
+    }
+   ]
+  },
+  {
+   "kaynak": "lingxi-s-engineer-bot",
+   "hedef": "godot-muhendisi",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: Godot Mühendisi → Lingxi's Engineer Bot"
+    }
+   ]
+  },
+  {
+   "kaynak": "lingxi-s-engineer-bot",
+   "hedef": "3b-ve-arayuz-muhendisi",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: 3B ve Arayüz Mühendisi → Lingxi's Engineer Bot"
+    }
+   ]
+  },
+  {
+   "kaynak": "lingxi-s-engineer-bot",
+   "hedef": "pr-teslim-masasi",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: PR Teslim Masası → Lingxi's Engineer Bot"
+    }
+   ]
+  },
+  {
+   "kaynak": "validator",
+   "hedef": "on-tarama",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: Ön Tarama → Validatör"
+    }
+   ]
+  },
+  {
+   "kaynak": "rex",
+   "hedef": "uyelik-gonullu-yardimcisi",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: 3/6 Üyelik ve Gönüllü Yardımcısı → Rex"
+    }
+   ]
+  },
+  {
+   "kaynak": "rex",
+   "hedef": "mali-seffaflik-yardimcisi",
+   "tip": "dikey",
+   "iliskiler": [
+    {
+     "tur": "yetki",
+     "etiket": "Rapor hattı: 4/6 Mali Şeffaflık Yardımcısı → Rex"
+    }
+   ]
+  }
+ ]
+}

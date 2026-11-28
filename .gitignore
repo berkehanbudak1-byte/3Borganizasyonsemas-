@@ -1,0 +1,7 @@
+# Ham şema dökümleri. Türetilmiş data.json dışında depoya girmez.
+kaynak-sema-canvas*.txt
+sema-v3-temiz.txt
+sema-v3-2-temiz.txt
+sema-*.txt
+*.canvas.txt
+*sema*dump*
