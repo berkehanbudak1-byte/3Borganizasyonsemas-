@@ -58,6 +58,30 @@ async def main():
         ok("Hiçbir onay adımı atlanamaz; Validatör ve Berkehan onayı dahil." in body, "onay cümlesi görünür")
         ok(await pg.inner_text("#baslik") == "RegSpawn Dernek + AŞ", "başlık RegSpawn Dernek + AŞ")
         ok(await pg.inner_text("#altbaslik") == "3B organizasyon şeması · v3.3 kadro", "alt başlık v3.3 kadro")
+        titles = await pg.evaluate("""() => {
+          function count(phrase) {
+            let n = 0;
+            const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+            let node;
+            while ((node = walker.nextNode())) {
+              let hidden = false;
+              for (let p = node.parentElement; p && p !== document.documentElement; p = p.parentElement) {
+                if (p.hidden) { hidden = true; break; }
+                const s = getComputedStyle(p);
+                if (s.display === 'none' || s.visibility === 'hidden') { hidden = true; break; }
+              }
+              if (hidden) continue;
+              const t = node.textContent || '';
+              if (t.includes(phrase)) n += t.split(phrase).length - 1;
+            }
+            return n;
+          }
+          return {
+            h1: count('RegSpawn Dernek + AŞ'),
+            alt: count('3B organizasyon şeması · v3.3 kadro')
+          };
+        }""")
+        ok(titles["h1"] == 1 and titles["alt"] == 1, f"başlık ve alt başlık birer kez görünür {titles}")
         by = {n["id"]: n for n in D["nodes"]}
         expected = sorted(f"{n['raporId']}|{n['id']}" for n in D["nodes"] if n.get("raporId") in by)
         yasak = [
@@ -101,7 +125,7 @@ async def main():
         ok(info["cross"] == 0 and info["lines"] == 0 and info["svg"] == 0, f"hatlar arası kenar yok {info['cross']} svg {info['svg']}")
         ok(not any(y in info["pairs"] for y in yasak), "11 görev-metni kenarı çizilmedi")
         ok("dogrulama|icerik-sefi" not in info["pairs"] and "kalite-otomasyon-sefi|dogrulama" in info["pairs"], "denetim çizgisi yok, rapor hattı var")
-        ok("gece-nobeti|lumi" not in info["pairs"] and "rex|gece-nobeti" in info["pairs"], "bilgi çizgisi yok, rapor hattı var")
+        ok("rex|gece-nobeti" not in info["pairs"] and "lumi|gece-nobeti" in info["pairs"] and "rex|teftis-kolu" not in info["pairs"], "Gece Nöbeti Lumi'ye bağlı, Teftiş Rex çizgisi yok")
         ok(info["icons"] == ["gece-nobeti", "not-ve-iletisim", "operasyon"], f"üç ikon {info['icons']}")
         ok(info["stars"] <= 3000, f"yıldız alanı sınırda {info['stars']}")
         ok(info["passes"] == 1 and info["dpr"] <= info["cap"] == 2, f"tek geçiş, dpr tavanı {info}")
@@ -118,6 +142,7 @@ async def main():
         ok(fields.get("durum") == "Aktif", f"durum dolu {fields.get('durum')}")
         ok(await pg.evaluate("() => !document.querySelector('#panel .panel-ikon')"), "ikonu olmayan düğümde ikon yok")
         ok(await pg.evaluate("() => [...document.querySelectorAll('#panel dt')].some(d => d.textContent === 'Hatlar arası raporlama')"), "hatlar arası panelde metin")
+        lumi_n = sum(1 for n in D["nodes"] if n.get("raporId") == "lumi")
         before_e = info["edges"]
         await pg.click("#panel .katla")
         mid = await pg.evaluate("""() => ({
@@ -136,7 +161,7 @@ async def main():
           k: window.__org.visibleChildCount('lumi'),
           btn: document.querySelector('#panel .katla').textContent
         })""")
-        ok(opened["e"] == before_e and opened["h"] == 0 and opened["k"] == 7 and opened["btn"] == "Kümeyi katla",
+        ok(opened["e"] == before_e and opened["h"] == 0 and opened["k"] == lumi_n and opened["btn"] == "Kümeyi katla",
            f"küme açıldı {opened}")
         far = await pg.evaluate("() => window.__org.glowScreenRadius()")
         await pg.evaluate("() => window.__org.zoomOnto('berkehan', 2.2)")
@@ -148,7 +173,7 @@ async def main():
         ok(await pg.inner_text("#panel [data-alan='durum']") == "Pasif", "pasif durum")
         await pg.evaluate("() => window.__org.sec('qc-botu')")
         await pg.wait_for_selector("#panel [data-alan='durum']")
-        ok((await pg.inner_text("#panel [data-alan='durum']")).strip() == "Boş koltuk", "boş koltuk durumu")
+        ok((await pg.inner_text("#panel [data-alan='durum']")).strip() == "Aktif", "QC Kontrolörü aktif")
         await pg.evaluate("() => window.__org.setView('gok')")
         gok = await pg.evaluate("""() => ({
           view: window.__org.view,
@@ -316,10 +341,11 @@ async def main():
             }
             if (!blocked) free++;
           }
-          return {panel: p.height / vh, gap: h.top - p.bottom, free, ratio: free / vh};
+          return {panel: p.height / vh, gap: h.top - p.bottom, free, ratio: free / vh, hudH: h.height};
         }""")
         ok(dock["panel"] <= 0.48 and dock["gap"] >= 40, f"390 seçimde panel tavanı ve harita payı {dock}")
         ok(dock["ratio"] >= 0.40, f"390 seçimde harita yüksekliği görünür alanın en az %40'ı {dock['ratio']:.3f}")
+        ok(dock["hudH"] <= 60, f"390 seçimde alt kart en çok 60 px {dock['hudH']:.0f}")
         await mob.close()
         zoom_pg = await b.new_page(viewport={"width": 1920, "height": 1080})
         await zoom_pg.goto(base)

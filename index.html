@@ -81,6 +81,7 @@
   #arac button:hover, #gorunum button:hover, #panel .katla:hover { background: rgba(228, 194, 122, 0.12); }
   #panel .katla { margin-top: 14px; color: var(--altin); }
   .cizgi { width: 18px; height: 0; border-top: 1.5px solid rgba(228, 194, 122, 0.75); flex: none; }
+  .cizgi.kesik { border-top-style: dashed; }
   .halka.kesik { border-style: dashed; }
   #lejKume .not, #lejGok .not { color: var(--soluk); font-size: 12px; margin: 6px 0 0; }
   #panel .altlar { margin: 4px 0 0; padding-left: 18px; }
@@ -109,11 +110,6 @@
   body.mobil.hud-dar #hud {
     max-height: 44px; padding: 8px 12px; overflow: hidden;
   }
-  body.mobil.hud-dar #araclar,
-  body.mobil.hud-dar #sayac,
-  body.mobil.hud-dar #lejToggle,
-  body.mobil.hud-dar #lej,
-  body.mobil.hud-dar #onay { display: none; }
   body.mobil.hud-dar #hud h1 { margin: 0; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   body.mobil #altbaslik { display: none; }
   body.mobil #hud h1 { font-size: 15px; margin-bottom: 6px; }
@@ -155,10 +151,11 @@
     <div class="lej"><span class="nokta" style="background:#e4c27a"></span><span>Gezegen — şef ve koltuk</span></div>
     <div class="lej"><span class="nokta" style="background:#8eb4e8"></span><span>Uydu — bot</span></div>
     <div class="lej"><span class="nokta" style="background:#5c5344"></span><span>Soluk — pasif bot</span></div>
-    <div class="lej"><span class="halka kesik"></span><span>Kesik halka — boş koltuk</span></div>
+    <div class="lej" id="lejBos"><span class="halka kesik"></span><span>Kesik halka — boş koltuk</span></div>
     <div id="lejKume">
       <h2>Küme</h2>
       <div class="lej"><span class="cizgi"></span><span>İnce çizgi — rapor hattı</span></div>
+      <div class="lej"><span class="cizgi kesik"></span><span>Kesik çizgi — üstü sayfada tek tek yazılmamış</span></div>
       <p class="not">Çizgi ve halka katmana uyar: Dernek altın, AŞ mavi, dışı gri. Hatlar arası raporlama yalnızca ayrıntı panelinde.</p>
     </div>
     <div id="lejGok" hidden>
@@ -179,6 +176,6 @@
   }
 }
 </script>
-<script type="module" src="galaxy.js" integrity="sha384-Y+54tfV2jcLvBGt6Hk0WJok0HAV1LgpFvlaPN5wpcZEFS5pHgsK+6bGGEckoaF6M" crossorigin="anonymous"></script>
+<script type="module" src="galaxy.js" integrity="sha384-kNYykJ3W48pFpIfxDDskOIk5Br6BFtZyAS80Y6SkFQr3y9LyWCXRTsnyYzPd/1g1" crossorigin="anonymous"></script>
 </body>
 </html>

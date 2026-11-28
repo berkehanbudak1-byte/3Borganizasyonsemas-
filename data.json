@@ -368,7 +368,7 @@
    "ad": "Teftiş Kolu",
    "layer": "dernek",
    "branch": "guvence",
-   "tur": "bos-koltuk",
+   "tur": "bot",
    "kaynakta": true,
    "unvan": "müdür",
    "rank": 3,
@@ -378,8 +378,13 @@
    "pasif": false,
    "rezerv": false,
    "raporHatti": "Berkehan (doğrudan); Rex'e bilgi",
-   "gorev": "Banka tarzı iç denetim/teftiş (3. hat). Validatör ve Nightly Audit aynı hatta teknik denetim olarak kalır. 4. hatta Alfred organizasyon ve hukuki tasarımı denetler, Teftiş Kolu'nun işini yapmaz. Kayıtlarda yok. Bot açılması Berkehan onayıyla.",
-   "raporId": "berkehan"
+   "gorev": "3. hat iç denetim. Doğrudan Berkehan'a hesap verir. Rex yalnızca bilgi kopyası alır; bu bir rapor hattı değildir. Validatör ve Nightly Audit aynı hatta teknik denetim olarak kalır.",
+   "raporId": "berkehan",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   }
   },
   {
    "id": "startup-qa-bot",
@@ -409,7 +414,7 @@
    "ad": "AML Uyumluluk",
    "layer": "dernek",
    "branch": "guvence",
-   "tur": "bos-koltuk",
+   "tur": "bot",
    "kaynakta": true,
    "unvan": "müdür",
    "rank": 3,
@@ -419,8 +424,13 @@
    "pasif": false,
    "rezerv": false,
    "raporHatti": "Kalite Şefi",
-   "gorev": "Bot atanmadı. AML Risk'ten (Uyum ve AML Masası, 1. hat) ayrı ve bağımsız olmalı: üretici kendi riskini uyumlulukta denetlemez. Atama ya da rol metni Berkehan'ın açık sözüyle; yeni bot açılmaz.",
-   "raporId": "kalite-otomasyon-sefi"
+   "gorev": "2. hat. Kalite ve Otomasyon Şefi'ne hesap verir. AML Risk masasından ayrıdır: üretici kendi riskini uyumlulukta denetlemez.",
+   "raporId": "kalite-otomasyon-sefi",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   }
   },
   {
    "id": "rex",
@@ -528,14 +538,14 @@
    "lodMetin": "2",
    "pasif": false,
    "rezerv": false,
-   "raporHatti": "Rex (başkanlık onayı); Lumi'ye bilgi",
+   "raporHatti": "Lumi",
    "gorev": "7/24 sistem sağlığı, uptime, anomali; sabah gece raporu. Salt okunur: yeniden başlatma, deploy ya da silme yapmaz, şefe önerir.",
    "botlar": {
     "toplam": 1,
     "aktif": 1,
     "pasif": 0
    },
-   "raporId": "rex",
+   "raporId": "lumi",
    "icon": "gece-nobeti"
   },
   {
@@ -552,14 +562,14 @@
    "lodMetin": "1",
    "pasif": false,
    "rezerv": false,
-   "raporHatti": "Rex (başkanlık onayı); Lumi'ye bilgi",
+   "raporHatti": "Lumi",
    "gorev": "Fatura, kota, limit, ödeme akışı; haftalık onay listesi. Ödeme, limit artırma ve plan değişikliği yalnızca nihai yetkinin açık sözüyle.",
    "botlar": {
     "toplam": 1,
     "aktif": 1,
     "pasif": 0
    },
-   "raporId": "rex",
+   "raporId": "lumi",
    "icon": "operasyon"
   },
   {
@@ -653,7 +663,8 @@
     "aktif": 1,
     "pasif": 0
    },
-   "raporId": "lingxi-s-engineer-bot"
+   "raporId": "lingxi-s-engineer-bot",
+   "belirsiz": true
   },
   {
    "id": "uyum-ve-aml-masasi",
@@ -676,7 +687,8 @@
     "aktif": 1,
     "pasif": 0
    },
-   "raporId": "lingxi-s-engineer-bot"
+   "raporId": "lingxi-s-engineer-bot",
+   "belirsiz": true
   },
   {
    "id": "yasam-maratonu-sefi",
@@ -699,14 +711,15 @@
     "aktif": 1,
     "pasif": 0
    },
-   "raporId": "lingxi-s-engineer-bot"
+   "raporId": "lingxi-s-engineer-bot",
+   "belirsiz": true
   },
   {
    "id": "qc-botu",
    "ad": "QC Kontrolörü",
    "layer": "as",
    "branch": "urun",
-   "tur": "bos-koltuk",
+   "tur": "bot",
    "kaynakta": true,
    "unvan": "uzman",
    "rank": 4,
@@ -716,15 +729,20 @@
    "pasif": false,
    "rezerv": false,
    "raporHatti": "Lumi",
-   "gorev": "Kalite kontrol: üretim sırasında çıktı kontrolü, üretici hattın içinde. Bağımsız denetim değildir; 2. hat (QA bot) ve 3. hat muhafız (Validatör) ile karışmaz. Kayıtlarda yok. Bot açılması Berkehan onayıyla.",
-   "raporId": "lumi"
+   "gorev": "1. hat kalite kontrolü. Lumi'ye hesap verir. Üretim sırasındaki kontrol, 2. hat ve 3. hat denetiminden ayrıdır.",
+   "raporId": "lumi",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   }
   },
   {
    "id": "qr-botu",
    "ad": "QR, Quality Review",
    "layer": "as",
    "branch": "urun",
-   "tur": "bos-koltuk",
+   "tur": "bot",
    "kaynakta": true,
    "unvan": "uzman",
    "rank": 4,
@@ -734,8 +752,13 @@
    "pasif": false,
    "rezerv": false,
    "raporHatti": "Lumi",
-   "gorev": "Kalite güvence ve raporlama: 1. hat kalite metriklerini toplayıp raporlar. QA bot 2. hatta kalır, taşınmaz. Kayıtlarda yok. Bot açılması Berkehan onayıyla.",
-   "raporId": "lumi"
+   "gorev": "1. hat kalite metriklerini toplar ve Lumi'ye raporlar. QA bot 2. hatta kalır.",
+   "raporId": "lumi",
+   "botlar": {
+    "toplam": 1,
+    "aktif": 1,
+    "pasif": 0
+   }
   },
   {
    "id": "tinkabot",
@@ -758,7 +781,8 @@
     "aktif": 0,
     "pasif": 1
    },
-   "raporId": "lingxi-s-engineer-bot"
+   "raporId": "lingxi-s-engineer-bot",
+   "belirsiz": true
   },
   {
    "id": "icerik-sefi",
@@ -804,7 +828,8 @@
     "aktif": 1,
     "pasif": 0
    },
-   "raporId": "icerik-sefi"
+   "raporId": "icerik-sefi",
+   "belirsiz": true
   },
   {
    "id": "director",
@@ -827,7 +852,8 @@
     "aktif": 1,
     "pasif": 0
    },
-   "raporId": "icerik-sefi"
+   "raporId": "icerik-sefi",
+   "belirsiz": true
   },
   {
    "id": "hayvanicgudu-sefi",
@@ -850,7 +876,8 @@
     "aktif": 1,
     "pasif": 0
    },
-   "raporId": "icerik-sefi"
+   "raporId": "icerik-sefi",
+   "belirsiz": true
   },
   {
    "id": "copy-humanizer",
@@ -873,7 +900,8 @@
     "aktif": 1,
     "pasif": 0
    },
-   "raporId": "icerik-sefi"
+   "raporId": "icerik-sefi",
+   "belirsiz": true
   },
   {
    "id": "advertising-and-performance-marketing-agent",
@@ -896,7 +924,8 @@
     "aktif": 1,
     "pasif": 0
    },
-   "raporId": "distro-bot-distribution-desk"
+   "raporId": "distro-bot-distribution-desk",
+   "belirsiz": true
   },
   {
    "id": "seo-aeo-desk",
@@ -919,7 +948,8 @@
     "aktif": 1,
     "pasif": 0
    },
-   "raporId": "icerik-sefi"
+   "raporId": "icerik-sefi",
+   "belirsiz": true
   },
   {
    "id": "manset-masasi",
@@ -942,7 +972,8 @@
     "aktif": 1,
     "pasif": 0
    },
-   "raporId": "icerik-sefi"
+   "raporId": "icerik-sefi",
+   "belirsiz": true
   },
   {
    "id": "video-editor",
@@ -1011,7 +1042,8 @@
     "aktif": 0,
     "pasif": 1
    },
-   "raporId": "director"
+   "raporId": "director",
+   "belirsiz": true
   },
   {
    "id": "gelir-fikirleri-kesif-masasi",
@@ -1057,7 +1089,8 @@
     "aktif": 1,
     "pasif": 0
    },
-   "raporId": "gelir-fikirleri-kesif-masasi"
+   "raporId": "gelir-fikirleri-kesif-masasi",
+   "belirsiz": true
   },
   {
    "id": "gtm-loop-closer",
@@ -1080,7 +1113,8 @@
     "aktif": 0,
     "pasif": 1
    },
-   "raporId": "gelir-fikirleri-kesif-masasi"
+   "raporId": "gelir-fikirleri-kesif-masasi",
+   "belirsiz": true
   },
   {
    "id": "pipeline-pulse",
@@ -1103,7 +1137,8 @@
     "aktif": 0,
     "pasif": 1
    },
-   "raporId": "gelir-fikirleri-kesif-masasi"
+   "raporId": "gelir-fikirleri-kesif-masasi",
+   "belirsiz": true
   },
   {
    "id": "event-request-desk",
@@ -1126,7 +1161,8 @@
     "aktif": 0,
     "pasif": 1
    },
-   "raporId": "gelir-fikirleri-kesif-masasi"
+   "raporId": "gelir-fikirleri-kesif-masasi",
+   "belirsiz": true
   },
   {
    "id": "planlama",
@@ -1172,7 +1208,8 @@
     "aktif": 1,
     "pasif": 0
    },
-   "raporId": "planlama"
+   "raporId": "planlama",
+   "belirsiz": true
   },
   {
    "id": "basvurular",
@@ -1195,7 +1232,8 @@
     "aktif": 1,
     "pasif": 0
    },
-   "raporId": "planlama"
+   "raporId": "planlama",
+   "belirsiz": true
   },
   {
    "id": "projects-manager",
@@ -1218,7 +1256,8 @@
     "aktif": 1,
     "pasif": 0
    },
-   "raporId": "planlama"
+   "raporId": "planlama",
+   "belirsiz": true
   },
   {
    "id": "office-ops-desk",
@@ -1241,7 +1280,8 @@
     "aktif": 0,
     "pasif": 1
    },
-   "raporId": "planlama"
+   "raporId": "planlama",
+   "belirsiz": true
   },
   {
    "id": "dr-eggbot",
@@ -1264,7 +1304,8 @@
     "aktif": 0,
     "pasif": 1
    },
-   "raporId": "planlama"
+   "raporId": "planlama",
+   "belirsiz": true
   },
   {
    "id": "import-bot",
@@ -1287,7 +1328,8 @@
     "aktif": 0,
     "pasif": 1
    },
-   "raporId": "planlama"
+   "raporId": "planlama",
+   "belirsiz": true
   },
   {
    "id": "jarvis-argus-sefi",
@@ -1333,7 +1375,8 @@
     "aktif": 1,
     "pasif": 0
    },
-   "raporId": "jarvis-argus-sefi"
+   "raporId": "jarvis-argus-sefi",
+   "belirsiz": true
   },
   {
    "id": "soy-kutugu-sefi",
@@ -1356,7 +1399,8 @@
     "aktif": 1,
     "pasif": 0
    },
-   "raporId": "jarvis-argus-sefi"
+   "raporId": "jarvis-argus-sefi",
+   "belirsiz": true
   },
   {
    "id": "osmanli-arsivi-soy-arastirmacisi",
@@ -1379,7 +1423,8 @@
     "aktif": 1,
     "pasif": 0
    },
-   "raporId": "soy-kutugu-sefi"
+   "raporId": "soy-kutugu-sefi",
+   "belirsiz": true
   },
   {
    "tur": "bot",
@@ -1759,46 +1804,24 @@
    ]
   },
   {
-   "kaynak": "rex",
+   "kaynak": "lumi",
    "hedef": "gece-nobeti",
    "tip": "dikey",
    "iliskiler": [
     {
      "tur": "yetki",
-     "etiket": "Rapor hattı: Gece Nöbeti → Rex"
+     "etiket": "Rapor hattı: Gece Nöbeti → Lumi"
     }
    ]
   },
   {
-   "kaynak": "gece-nobeti",
-   "hedef": "lumi",
-   "tip": "yatay",
-   "iliskiler": [
-    {
-     "tur": "bilgi",
-     "etiket": "Yalnızca bilgi"
-    }
-   ]
-  },
-  {
-   "kaynak": "rex",
+   "kaynak": "lumi",
    "hedef": "operasyon",
    "tip": "dikey",
    "iliskiler": [
     {
      "tur": "yetki",
-     "etiket": "Rapor hattı: Operasyon → Rex"
-    }
-   ]
-  },
-  {
-   "kaynak": "operasyon",
-   "hedef": "lumi",
-   "tip": "yatay",
-   "iliskiler": [
-    {
-     "tur": "bilgi",
-     "etiket": "Yalnızca bilgi"
+     "etiket": "Rapor hattı: Operasyon → Lumi"
     }
    ]
   },

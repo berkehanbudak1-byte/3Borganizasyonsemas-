@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Statik kontrol: node check-data.js
-// v3.3 kadro: 55 bot, 47 aktif, 8 pasif, 4 boş koltuk.
+// v3.3 kadro: 59 bot, 51 aktif, 8 pasif, boş koltuk yok.
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
@@ -12,14 +12,14 @@ const sum = (k) => D.nodes.reduce((a, n) => a + ((n.botlar && n.botlar[k]) || 0)
 const T = { toplam: sum("toplam"), aktif: sum("aktif"), pasif: sum("pasif"), bos: D.nodes.filter((n) => n.tur === "bos-koltuk").length };
 console.log("data.json toplamları:", JSON.stringify(T));
 ok(T.toplam === T.aktif + T.pasif, "toplam = aktif + pasif");
-ok(T.toplam === 55 && T.aktif === 47 && T.pasif === 8 && T.bos === 4, "v3.3 kadro 55 / 47 / 8 / 4");
+ok(T.toplam === 59 && T.aktif === 51 && T.pasif === 8 && T.bos === 0, "v3.3 kadro 59 / 51 / 8 / 0");
 ok(D.nodes.filter((n) => n.tur === "bot").every((n) => n.botlar && n.botlar.toplam === 1), "her bot düğümü tek bot sayılır");
 ok(D.nodes.filter((n) => n.tur === "bos-koltuk").every((n) => !n.botlar), "boş koltuklar bot sayısına girmez");
 ok(D.nodes.filter((n) => n.pasif).every((n) => n.botlar && n.botlar.pasif === 1), "pasif düğümler pasif sayılır");
 const pasif = D.nodes.filter((n) => n.pasif).map((n) => n.ad).sort();
 ok(JSON.stringify(pasif) === JSON.stringify(["Direkt", "Event Request Desk", "GTM Loop Closer", "Import Bot", "Office Ops Desk", "Pipeline Pulse", "dr eggbot", "tinkabot"]), "sekiz pasif bot");
-const bos = D.nodes.filter((n) => n.tur === "bos-koltuk").map((n) => n.ad + "@" + n.lod).sort();
-ok(JSON.stringify(bos) === JSON.stringify(["AML Uyumluluk@2", "QC Kontrolörü@1", "QR, Quality Review@1", "Teftiş Kolu@3"]), "dört boş koltuk ve hatları");
+const bos = D.nodes.filter((n) => n.tur === "bos-koltuk");
+ok(bos.length === 0, "boş koltuk kalmadı");
 const vps = ["1/6 Dernek Program Yardımcısı", "2/6 Denetim Destek Yardımcısı", "3/6 Üyelik ve Gönüllü Yardımcısı", "4/6 Mali Şeffaflık Yardımcısı", "5/6 Not ve İletişim", "6/6 Kalite Kolu Yardımcısı"];
 ok(vps.every((ad) => D.nodes.some((n) => n.ad === ad && n.raporId === "rex" && n.tur === "bot")), "Rex'in altı başkan yardımcısı dolu");
 
@@ -43,13 +43,20 @@ const yasak = new Set([
 ok(!D.links.some((l) => yasak.has(l.kaynak + "|" + l.hedef)), "görev metninden çıkarılan 11 kenar yok");
 ok(Array.isArray(D.hatlarArasi) && D.hatlarArasi.length === 9, "hatlar arası 9 metin kaydı, kenar değil");
 const byId = Object.fromEntries(D.nodes.map((n) => [n.id, n]));
+ok(byId["teftis-kolu"] && byId["teftis-kolu"].tur === "bot" && byId["teftis-kolu"].raporId === "berkehan" && byId["teftis-kolu"].lod === "3", "Teftiş Kolu aktif, 3. hat, Berkehan");
+ok(byId["aml-uyumluluk"] && byId["aml-uyumluluk"].tur === "bot" && byId["aml-uyumluluk"].raporId === "kalite-otomasyon-sefi", "AML Uyumluluk aktif, eski üstü");
+ok(byId["qc-botu"] && byId["qc-botu"].tur === "bot" && byId["qc-botu"].raporId === "lumi" && byId["qc-botu"].lod === "1", "QC Kontrolörü aktif, 1. hat, Lumi");
+ok(byId["qr-botu"] && byId["qr-botu"].tur === "bot" && byId["qr-botu"].raporId === "lumi" && byId["qr-botu"].lod === "1", "QR aktif, 1. hat, Lumi");
+ok(byId["gece-nobeti"] && byId["gece-nobeti"].raporId === "lumi" && byId["gece-nobeti"].layer === "as" && byId["gece-nobeti"].branch === "operasyon", "Gece Nöbeti AŞ operasyon, üstü Lumi");
+ok(byId["operasyon"] && byId["operasyon"].raporId === "lumi" && byId["operasyon"].layer === "as" && byId["operasyon"].branch === "operasyon", "Operasyon AŞ operasyon, üstü Lumi");
+ok(!D.links.some((l) => l.tip === "dikey" && l.kaynak === "rex" && l.hedef === "teftis-kolu"), "Teftiş için Rex hiyerarşi kenarı yok");
 const hiy = D.nodes.filter((n) => n.raporId && byId[n.raporId]);
 const yetki = D.links.filter((l) => l.tip === "dikey" && (l.iliskiler || []).some((i) => i.tur === "yetki"));
 const hset = new Set(hiy.map((n) => n.raporId + "|" + n.id));
 ok(hiy.length === yetki.length && hiy.length === 59, "hiyerarşi rapor hattı veriden (" + hiy.length + ")");
 ok(yetki.every((l) => hset.has(l.kaynak + "|" + l.hedef)), "her yetki kenarı bir rapor hattı");
 const yatay = D.links.filter((l) => l.tip === "yatay");
-ok(yatay.length === 7 && yatay.every((l) => !hset.has(l.kaynak + "|" + l.hedef)), "7 yatay iletişim kenarı hiyerarşi değil");
+ok(yatay.length === 5 && yatay.every((l) => !hset.has(l.kaynak + "|" + l.hedef)), "yatay iletişim kenarları hiyerarşi değil (" + yatay.length + ")");
 const denetim = D.links.filter((l) => (l.iliskiler || []).some((i) => i.tur === "denetim"));
 const yalnizDenetim = denetim.filter((l) => !(l.iliskiler || []).some((i) => i.tur === "yetki"));
 ok(denetim.length === 50 && yalnizDenetim.length > 0 && yalnizDenetim.every((l) => !hset.has(l.kaynak + "|" + l.hedef)), "yalnız denetim olan kenarlar rapor hattı değil (" + yalnizDenetim.length + ")");
@@ -165,4 +172,9 @@ for (const f of dosyalar) {
   const bulunan = Object.entries(kalip).filter(([, re]) => re.test(t)).map(([k]) => k);
   ok(bulunan.length === 0, `kişisel veri taraması: ${f}` + (bulunan.length ? " -> " + bulunan.join(", ") : ""));
 }
+const yml = fs.readFileSync(".github/workflows/check.yml", "utf8");
+const perm = yml.match(/^permissions:\n((?:[ \t].+\n)*)/m);
+const permLines = perm ? perm[1].split("\n").map((s) => s.trim()).filter(Boolean) : [];
+ok(permLines.length === 1 && permLines[0] === "contents: read", "iş akışı izni yalnız contents: read" + (permLines.length ? " -> " + permLines.join(", ") : ""));
+ok(!/secrets\./.test(yml), "iş akışı sır kullanmıyor");
 process.exit(fail ? 1 : 0);

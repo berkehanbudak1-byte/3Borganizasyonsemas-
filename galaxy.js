@@ -52,7 +52,9 @@ function basla(D) {
     if (n.tur === "bos-koltuk") T.bos++;
   });
   var sy = document.getElementById("sayac");
-  [["toplam", "bot"], ["aktif", "aktif"], ["pasif", "pasif"], ["bos", "boş koltuk"]].forEach(function (k) {
+    var lejBos = document.getElementById("lejBos");
+    if (lejBos) lejBos.hidden = T.bos === 0;
+    [["toplam", "bot"], ["aktif", "aktif"], ["pasif", "pasif"], ["bos", "boş koltuk"]].forEach(function (k) {
     var d = document.createElement("div");
     d.setAttribute("data-sayac", k[0]);
     d.innerHTML = "<b>" + T[k[0]] + "</b><span>" + k[1] + "</span>";
@@ -457,6 +459,18 @@ function basla(D) {
   edgeLines.frustumCulled = false;
   edgeLines.renderOrder = 1;
   scene.add(edgeLines);
+  var dPos = new Float32Array(MAX_E * 2 * 3);
+  var dCol = new Float32Array(MAX_E * 2 * 3);
+  var dashGeo = new THREE.BufferGeometry();
+  dashGeo.setAttribute("position", new THREE.BufferAttribute(dPos, 3));
+  dashGeo.setAttribute("color", new THREE.BufferAttribute(dCol, 3));
+  var dashLines = new THREE.LineSegments(dashGeo, new THREE.LineDashedMaterial({
+    vertexColors: true, transparent: true, opacity: 0.55, depthWrite: false,
+    dashSize: 0.55, gapSize: 0.32,
+  }));
+  dashLines.frustumCulled = false;
+  dashLines.renderOrder = 1;
+  scene.add(dashLines);
 
   var segN = TRAIL_FADE.length;
   var trailCount = Math.max(1, moons.length) * segN;
@@ -616,6 +630,7 @@ function basla(D) {
   }
   function buildEdges() {
     var nEdge = 0;
+    var nDash = 0;
     var pairs = [];
     var blocks = occluders();
     if (gorunum === "kume") {
@@ -641,19 +656,24 @@ function basla(D) {
         }
         var c = new THREE.Color(RENK[a.layer] || RENK.disi);
         if (spans.length) pairs.push(pair[0] + "|" + pair[1]);
+        var kesik = !!b.belirsiz;
         spans.forEach(function (sp) {
           if (sp[1] - sp[0] < 0.02) return;
-          if (nEdge >= MAX_E) return;
-          var o = nEdge * 6;
-          ePos[o] = a._pos.x + (b._pos.x - a._pos.x) * sp[0];
-          ePos[o + 1] = a._pos.y + (b._pos.y - a._pos.y) * sp[0];
-          ePos[o + 2] = a._pos.z + (b._pos.z - a._pos.z) * sp[0];
-          ePos[o + 3] = a._pos.x + (b._pos.x - a._pos.x) * sp[1];
-          ePos[o + 4] = a._pos.y + (b._pos.y - a._pos.y) * sp[1];
-          ePos[o + 5] = a._pos.z + (b._pos.z - a._pos.z) * sp[1];
-          eCol[o] = c.r; eCol[o + 1] = c.g; eCol[o + 2] = c.b;
-          eCol[o + 3] = c.r; eCol[o + 4] = c.g; eCol[o + 5] = c.b;
-          nEdge++;
+          var slot = kesik ? nDash : nEdge;
+          if (slot >= MAX_E) return;
+          var pos = kesik ? dPos : ePos;
+          var col = kesik ? dCol : eCol;
+          var o = slot * 6;
+          pos[o] = a._pos.x + (b._pos.x - a._pos.x) * sp[0];
+          pos[o + 1] = a._pos.y + (b._pos.y - a._pos.y) * sp[0];
+          pos[o + 2] = a._pos.z + (b._pos.z - a._pos.z) * sp[0];
+          pos[o + 3] = a._pos.x + (b._pos.x - a._pos.x) * sp[1];
+          pos[o + 4] = a._pos.y + (b._pos.y - a._pos.y) * sp[1];
+          pos[o + 5] = a._pos.z + (b._pos.z - a._pos.z) * sp[1];
+          col[o] = c.r; col[o + 1] = c.g; col[o + 2] = c.b;
+          col[o + 3] = c.r; col[o + 4] = c.g; col[o + 5] = c.b;
+          if (kesik) nDash++;
+          else nEdge++;
         });
       });
       if (EXTRA_SEG && nEdge < MAX_E && byId["hayvanicgudu-sefi"] && byId.lumi) {
@@ -669,6 +689,11 @@ function basla(D) {
     edgeGeo.attributes.position.needsUpdate = true;
     edgeGeo.attributes.color.needsUpdate = true;
     edgeLines.visible = gorunum === "kume" && nEdge > 0;
+    dashGeo.setDrawRange(0, nDash * 2);
+    dashGeo.attributes.position.needsUpdate = true;
+    dashGeo.attributes.color.needsUpdate = true;
+    dashLines.visible = gorunum === "kume" && nDash > 0;
+    if (nDash) dashLines.computeLineDistances();
     drawnPairs = pairs;
     edgesDrawn = pairs.length;
     crossLineEdges = pairs.filter(function (p) { return !hierSet.has(p); }).length;
@@ -1480,8 +1505,6 @@ function basla(D) {
       return { left: lim.left, right: lim.right, top: lim.top, bottom: lim.bottom, width: lim.right - lim.left, height: lim.bottom - lim.top };
     },
     bufferSegments: function () {
-      var attr = edgeGeo.getAttribute("position");
-      var count = edgeGeo.drawRange.count || 0;
       var out = [];
       function near(x, y, z) {
         var best = null;
@@ -1494,9 +1517,13 @@ function basla(D) {
         }
         return best;
       }
-      for (var v = 0; v + 1 < count; v += 2) {
-        out.push(near(attr.getX(v), attr.getY(v), attr.getZ(v)) + "|" + near(attr.getX(v + 1), attr.getY(v + 1), attr.getZ(v + 1)));
-      }
+      [edgeGeo, dashGeo].forEach(function (geo) {
+        var attr = geo.getAttribute("position");
+        var count = geo.drawRange.count || 0;
+        for (var v = 0; v + 1 < count; v += 2) {
+          out.push(near(attr.getX(v), attr.getY(v), attr.getZ(v)) + "|" + near(attr.getX(v + 1), attr.getY(v + 1), attr.getZ(v + 1)));
+        }
+      });
       return out;
     },
     nodePositions: function () {
