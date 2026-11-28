@@ -40,7 +40,7 @@ async def main():
     uc = "3" + "D"
     eski = "regspawn-org-" + "3d"
     async with async_playwright() as p:
-        b = await p.chromium.launch(args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"])
+        b = await p.chromium.launch(args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--no-sandbox", "--disable-dev-shm-usage"])
         pg = await b.new_page(viewport={"width": 1400, "height": 800})
         logs = []
         pg.on("console", lambda m: logs.append((m.type, m.text)) if m.type in ("error", "warning") else None)
