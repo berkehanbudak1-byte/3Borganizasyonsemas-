@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RegSpawn Dernek + AŞ — 3B Organizasyon Şeması</title>
+<style>
+  :root { --bg:#0b0e16; --panel:#121724; --kenar:#273049; --yazi:#e8ecf6; --soluk:#8f9ab3; --dikey:#ff6b81; --yatay:#a8ecff; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; background:radial-gradient(1200px 800px at 50% 40%, #131a2b, var(--bg)); color:var(--yazi); font:13px/1.45 system-ui, "Segoe UI", Roboto, sans-serif; overflow:hidden; }
+  #bg, #graph, #etiketler { position:absolute; inset:0; }
+  #bg { z-index:0; pointer-events:none; width:100%; height:100%; }
+  #graph { z-index:1; }
+  #etiketler { z-index:2; pointer-events:none; overflow:hidden; }
+  .et { position:absolute; left:0; top:0; text-align:center; max-width:104px; font-size:11px; line-height:1.2; color:#f3f6ff; text-shadow:0 1px 3px #000, 0 0 6px #000; will-change:transform; }
+  .et .rozet { display:inline-block; font-size:9px; font-weight:700; padding:0 4px; margin-right:3px; border-radius:6px; color:#0b0e16; vertical-align:1px; }
+  .et.pasif { opacity:.5; font-style:italic; }
+  .et.bos { color:#c9d1e6; }
+  .et.sec { color:#fff; font-weight:700; }
+  .halka { position:absolute; left:0; top:0; border-radius:50%; pointer-events:none; will-change:transform; }
+  .halka.bos { border:1.5px dashed #dfe6f7; width:22px; height:22px; margin:-11px 0 0 -11px; opacity:.85; }
+  .halka.sec { border:2px solid #fff; width:34px; height:34px; margin:-17px 0 0 -17px; box-shadow:0 0 14px #fff8; }
+  #hud { position:absolute; z-index:3; left:14px; top:14px; width:318px; max-height:calc(100% - 28px); overflow:auto; background:#121724d9; border:1px solid var(--kenar); border-radius:12px; padding:12px 14px; backdrop-filter:blur(6px); }
+  #hud h1 { font-size:15px; margin:0 0 2px; }
+  #hud .alt { color:var(--soluk); font-size:11.5px; margin-bottom:8px; }
+  #sayac { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:8px 0 10px; }
+  #sayac div { background:#0d1220; border:1px solid var(--kenar); border-radius:8px; padding:5px 4px; text-align:center; }
+  #sayac b { display:block; font-size:18px; }
+  #sayac span { font-size:10px; color:var(--soluk); }
+  #hud h2 { font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--soluk); margin:10px 0 5px; }
+  .lej { display:flex; align-items:center; gap:8px; margin:3px 0; font-size:12px; }
+  .lej svg { flex:none; }
+  .nokta { width:12px; height:12px; border-radius:50%; flex:none; display:inline-block; }
+  .chip { font-size:10px; font-weight:700; padding:1px 6px; border-radius:8px; color:#0b0e16; flex:none; min-width:38px; text-align:center; }
+  #hud .uyari { margin-top:10px; padding-top:8px; border-top:1px solid var(--kenar); color:var(--soluk); font-size:11.5px; }
+  #panel { position:absolute; z-index:4; right:14px; top:14px; bottom:14px; width:370px; max-width:calc(100% - 28px); background:var(--panel); border:1px solid var(--kenar); border-radius:12px; padding:14px 16px 16px; overflow:auto; display:none; box-shadow:0 10px 40px #0009; }
+  #panel.acik { display:block; }
+  #panel h2 { margin:0 28px 2px 0; font-size:17px; }
+  #panel .kapat { position:absolute; right:10px; top:8px; background:none; border:0; color:var(--soluk); font-size:22px; cursor:pointer; }
+  #panel .rozetler { margin:6px 0 10px; display:flex; flex-wrap:wrap; gap:6px; }
+  #panel .r { font-size:11px; padding:2px 8px; border-radius:10px; background:#1b2338; border:1px solid var(--kenar); }
+  #panel dl { margin:0; }
+  #panel dt { color:var(--soluk); font-size:11px; text-transform:uppercase; letter-spacing:.05em; margin-top:10px; }
+  #panel dd { margin:2px 0 0; }
+  #panel ul { margin:4px 0 0; padding:0; list-style:none; }
+  #panel li { margin:3px 0; }
+  #panel li a { color:#cfe0ff; cursor:pointer; text-decoration:underline dotted; }
+  #panel li small { color:var(--soluk); display:block; }
+  .okd { color:var(--dikey); font-weight:700; } .oky { color:var(--yatay); font-weight:700; }
+  #ipucu { position:absolute; z-index:3; left:50%; bottom:12px; transform:translateX(-50%); color:var(--soluk); font-size:12px; background:#121724cc; border:1px solid var(--kenar); border-radius:20px; padding:4px 14px; pointer-events:none; }
+  #hata { position:absolute; z-index:9; inset:0; display:none; align-items:center; justify-content:center; text-align:center; padding:30px; font-size:15px; background:#0b0e16; }
+</style>
+</head>
+<body>
+<svg id="bg" aria-hidden="true"></svg>
+<div id="graph"></div>
+<div id="etiketler"></div>
+<div id="hud">
+  <h1 id="baslik">RegSpawn Dernek + AŞ</h1>
+  <div class="alt" id="altbaslik">3B organizasyon şeması</div>
+  <div id="sayac" aria-label="Bot sayıları"></div>
+  <h2>Bağlantı türleri</h2>
+  <div class="lej"><svg width="46" height="14"><defs><marker id="ok" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#ff6b81"/></marker></defs><line x1="2" y1="7" x2="40" y2="7" stroke="#ff6b81" stroke-width="4" marker-end="url(#ok)"/></svg><span><b class="okd">Dikey</b> — denetim ve yetki (kalın, oklu)</span></div>
+  <div class="lej"><svg width="46" height="14"><line x1="2" y1="7" x2="44" y2="7" stroke="#a8ecff" stroke-width="1.6" stroke-dasharray="5 4"/></svg><span><b class="oky">Yatay</b> — hatlar arası iletişim (kesik, açık renk)</span></div>
+  <h2>Katman (z ekseni ve renk)</h2>
+  <div id="lejKatman"></div>
+  <h2>Savunma hatları (dikey sıra)</h2>
+  <div id="lejHat"></div>
+  <h2>Düğüm durumu</h2>
+  <div class="lej"><span class="nokta" style="background:#3fa7ff"></span><span>Aktif bot</span></div>
+  <div class="lej"><span class="nokta" style="background:#3fa7ff55"></span><span>Pasif bot (soluk, italik)</span></div>
+  <div class="lej"><span class="nokta" style="border:1.5px dashed #dfe6f7;background:transparent"></span><span>Boş koltuk (bot değil, sayıma girmez)</span></div>
+  <div class="uyari" id="uyari"></div>
+</div>
+<aside id="panel" aria-live="polite"></aside>
+<div id="ipucu">Sürükle: döndür · Tekerlek: yakınlaştır · Sağ tuş: kaydır · Düğüme tıkla: ayrıntı</div>
+<div id="hata"></div>
+
+<script src="https://unpkg.com/3d-force-graph@1.73.4/dist/3d-force-graph.min.js" integrity="sha384-GNPicn8pBA2/PGSyPTpxIlPurgLUYcNYJ2zskIq782dE9+gp5E32WSyuxZqA7J+u" crossorigin="anonymous"></script>
+<script>
+(function () {
+  "use strict";
+  var hata = function (m) { var h = document.getElementById("hata"); h.textContent = m; h.style.display = "flex"; };
+  if (typeof ForceGraph3D === "undefined") { hata("3B kütüphane yüklenemedi (ağ ya da bütünlük denetimi). Sayfayı yenileyin."); return; }
+
+  fetch("data.json", { cache: "no-cache" }).then(function (r) {
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r.json();
+  }).then(basla).catch(function (e) {
+    hata("data.json yüklenemedi (" + e.message + "). Sayfayı dosyadan değil, bir sunucu üzerinden açın.");
+  });
+
+  function basla(D) {
+    var KOL = { dikey: "#ff6b81", yatay: "#a8ecff" };
+    var nodes = D.nodes, byId = {};
+    nodes.forEach(function (n) { byId[n.id] = n; });
+
+    // ---------- toplamlar: yalnızca data.json'dan
+    var T = { toplam: 0, aktif: 0, pasif: 0, bos: 0 };
+    nodes.forEach(function (n) {
+      if (n.botlar) { T.toplam += n.botlar.toplam; T.aktif += n.botlar.aktif; T.pasif += n.botlar.pasif; }
+      if (n.tur === "bos-koltuk") T.bos++;
+    });
+    var sy = document.getElementById("sayac");
+    [["toplam", "bot"], ["aktif", "aktif"], ["pasif", "pasif"], ["bos", "boş koltuk"]].forEach(function (k) {
+      var d = document.createElement("div"); d.setAttribute("data-sayac", k[0]);
+      d.innerHTML = "<b>" + T[k[0]] + "</b><span>" + k[1] + "</span>"; sy.appendChild(d);
+    });
+    document.getElementById("baslik").textContent = D.meta.baslik;
+    document.getElementById("altbaslik").textContent = "Kaynak: " + D.meta.kaynak;
+    document.getElementById("uyari").textContent = D.meta.uyari;
+
+    // ---------- legend (katman, hat)
+    var lk = document.getElementById("lejKatman");
+    Object.keys(D.layers).forEach(function (k) {
+      var L = D.layers[k]; var d = document.createElement("div"); d.className = "lej";
+      d.innerHTML = '<span class="nokta" style="background:' + L.renk + '"></span><span>' + L.ad + "</span>"; lk.appendChild(d);
+    });
+    var lh = document.getElementById("lejHat");
+    Object.keys(D.lines).sort(function (a, b) { return b - a; }).forEach(function (k) {
+      var L = D.lines[k]; var d = document.createElement("div"); d.className = "lej";
+      d.innerHTML = '<span class="chip" style="background:' + L.renk + '">' + L.ad + "</span><span>" + L.alt + "</span>"; lh.appendChild(d);
+    });
+
+    // ---------- yerleşim (data.json: katman z, hat y, kol x)
+    var rows = {};
+    nodes.forEach(function (n) {
+      var lod = n.yerLod || n.lod || "1";
+      var y = D.lines[lod].y - (lod === "1" ? n.rank * D.rankStep : 0) + (n.yShift || 0);
+      n._y = y; n._lod = lod;
+      var key = n.branch + "|" + y; (rows[key] = rows[key] || []).push(n);
+    });
+    Object.keys(rows).forEach(function (k) {
+      var r = rows[k], gap = r.length > 6 ? 92 : 108;
+      r.forEach(function (n, i) {
+        var bx = D.branches[n.branch].x;
+        n.fx = n.x = bx + (i - (r.length - 1) / 2) * gap;
+        n.fy = n.y = n._y;
+        n.fz = n.z = D.layers[n.layer].z + (r.length > 1 ? (i % 2 ? 30 : -30) : 0);
+      });
+    });
+
+    // ---------- bağlantılar
+    var links = D.links.map(function (l) { return { source: byId[l.kaynak], target: byId[l.hedef], tip: l.tip, il: l.iliskiler }; });
+    var secili = null;
+    function bagli(l) { return secili && (l.source.id === secili || l.target.id === secili); }
+    function rgba(hex, a) { var v = parseInt(hex.slice(1), 16); return "rgba(" + (v >> 16) + "," + ((v >> 8) & 255) + "," + (v & 255) + "," + a + ")"; }
+    function nodeRenk(n) {
+      var c = D.layers[n.layer].renk;
+      if (n.tur === "bos-koltuk") return rgba(c, 0.18);
+      if (n.pasif) return rgba(c, 0.3);
+      if (n.id === secili) return "#ffffff";
+      return c;
+    }
+    function deger(n) { return n.tur === "tuzel" ? 14 : n.tur === "insan" ? 8 : n.tur === "kisisel" ? 9 : n.tur === "bos-koltuk" ? 4 : 4.5; }
+
+    var el = document.getElementById("graph");
+    var G = ForceGraph3D({ controlType: "orbit", rendererConfig: { alpha: true, antialias: true } })(el)
+      .backgroundColor("rgba(0,0,0,0)")
+      .showNavInfo(false)
+      .graphData({ nodes: nodes, links: links })
+      .nodeId("id").nodeRelSize(5).nodeVal(deger).nodeColor(nodeRenk).nodeOpacity(0.95).nodeResolution(18)
+      .nodeLabel(function (n) { return n.ad; })
+      .linkVisibility(function (l) { return l.tip === "dikey"; })
+      .linkColor(function (l) { return secili ? (bagli(l) ? KOL.dikey : rgba(KOL.dikey, 0.22)) : rgba(KOL.dikey, 0.8); })
+      .linkWidth(function (l) { return bagli(l) ? 5 : 3.4; })
+      .linkOpacity(1)
+      .linkDirectionalArrowLength(12).linkDirectionalArrowRelPos(0.96)
+      .linkDirectionalArrowColor(function (l) { return secili && !bagli(l) ? rgba(KOL.dikey, 0.3) : KOL.dikey; })
+      .cooldownTicks(1).warmupTicks(0)
+      .onNodeClick(function (n) { sec(n.id); })
+      .onBackgroundClick(function () { sec(null); });
+    G.d3Force("charge", null).d3Force("link", null).d3Force("center", null);
+
+    // ---------- arka plan (SVG): katman duvarları, hat bantları, yatay kesikli bağlantılar
+    var svg = document.getElementById("bg"), NS = "http://www.w3.org/2000/svg";
+    var X0 = -860, X1 = 1060;
+    var ys = Object.keys(D.lines).map(function (k) { return D.lines[k]; });
+    var YMIN = Math.min.apply(null, ys.map(function (l) { return l.yMin; })) - 20, YMAX = Math.max.apply(null, ys.map(function (l) { return l.yMax; })) + 20;
+    var sekil = [];
+    function mk(tag, at) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); svg.appendChild(e); return e; }
+    ["dernek", "as"].forEach(function (lk) {
+      var z = D.layers[lk].z, c = D.layers[lk].renk;
+      sekil.push({ el: mk("polygon", { fill: rgba(c, 0.05), stroke: rgba(c, 0.55), "stroke-width": 1.5 }), p: [[X0, YMIN, z], [X1, YMIN, z], [X1, YMAX, z], [X0, YMAX, z]] });
+      Object.keys(D.lines).forEach(function (k) {
+        var L = D.lines[k];
+        sekil.push({ el: mk("polygon", { fill: rgba(L.renk, 0.07), stroke: rgba(L.renk, 0.35), "stroke-width": 1 }), p: [[X0, L.yMin, z], [X1, L.yMin, z], [X1, L.yMax, z], [X0, L.yMax, z]] });
+      });
+      var t = mk("text", { fill: c, "font-size": 15, "font-weight": 700, "letter-spacing": 1 }); t.textContent = D.layers[lk].ad.toUpperCase();
+      sekil.push({ el: t, nokta: [X0 + 16, YMAX - 22, z] });
+    });
+    Object.keys(D.lines).forEach(function (k) {
+      var L = D.lines[k];
+      var t = mk("text", { fill: L.renk, "font-size": 12, "font-weight": 700, "text-anchor": "start" }); t.textContent = L.ad + " · " + L.alt;
+      sekil.push({ el: t, nokta: [X0 + 16, L.yMax - 14, D.layers.dernek.z] });
+      var t2 = mk("text", { fill: L.renk, "font-size": 12, "font-weight": 700, opacity: 0.85 }); t2.textContent = L.ad + " · " + L.alt;
+      sekil.push({ el: t2, nokta: [X0 + 16, L.yMax - 14, D.layers.as.z] });
+    });
+    var ky = links.filter(function (l) { return l.tip === "yatay"; }).map(function (l) {
+      return { l: l, el: mk("line", { stroke: KOL.yatay, "stroke-width": 1.6, "stroke-dasharray": "6 5", "stroke-linecap": "round" }) };
+    });
+    var ziyaret = document.createElement("div");
+    var etDiv = document.getElementById("etiketler");
+    var ets = nodes.map(function (n) {
+      var e = document.createElement("div"); e.className = "et" + (n.pasif ? " pasif" : "") + (n.tur === "bos-koltuk" ? " bos" : "");
+      var hat = D.lines[n._lod];
+      var rozet = n.lod || n.yerLod ? '<span class="rozet" style="background:' + hat.renk + '">' + hat.ad.replace(". hat", ".H") + "</span>" : "";
+      e.innerHTML = rozet + "<span>" + n.ad.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</span>" + (n.pasif ? " (pasif)" : n.tur === "bos-koltuk" ? " (boş)" : n.botlar && n.botlar.toplam > 1 ? " (" + n.botlar.toplam + " bot)" : "");
+      etDiv.appendChild(e);
+      var h = null;
+      if (n.tur === "bos-koltuk") { h = document.createElement("div"); h.className = "halka bos"; etDiv.appendChild(h); }
+      return { n: n, e: e, h: h };
+    });
+    var secHalka = document.createElement("div"); secHalka.className = "halka sec"; secHalka.style.display = "none"; etDiv.appendChild(secHalka);
+
+    function proje(x, y, z) {
+      var cam = G.camera(), m = cam.matrixWorldInverse.elements;
+      var d = -(m[2] * x + m[6] * y + m[10] * z + m[14]);
+      if (d <= 1) return null;
+      var s = G.graph2ScreenCoords(x, y, z);
+      return { x: s.x, y: s.y, d: d };
+    }
+    function ciz() {
+      var W = el.clientWidth, H = el.clientHeight;
+      svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+      sekil.forEach(function (s) {
+        if (s.p) {
+          var pts = s.p.map(function (q) { return proje(q[0], q[1], q[2]); });
+          if (pts.some(function (q) { return !q; })) { s.el.style.display = "none"; return; }
+          s.el.style.display = ""; s.el.setAttribute("points", pts.map(function (q) { return q.x.toFixed(1) + "," + q.y.toFixed(1); }).join(" "));
+        } else {
+          var q = proje(s.nokta[0], s.nokta[1], s.nokta[2]);
+          if (!q) { s.el.style.display = "none"; return; }
+          var k = Math.max(0.6, Math.min(1.5, 1700 / q.d));
+          s.el.style.display = ""; s.el.setAttribute("x", q.x.toFixed(1)); s.el.setAttribute("y", q.y.toFixed(1)); s.el.setAttribute("font-size", (13 * k).toFixed(1));
+        }
+      });
+      ky.forEach(function (o) {
+        var a = o.l.source, b = o.l.target;
+        var p = proje(a.x, a.y, a.z), q = proje(b.x, b.y, b.z);
+        if (!p || !q) { o.el.style.display = "none"; return; }
+        var on = !secili || bagli(o.l);
+        o.el.style.display = ""; o.el.setAttribute("x1", p.x.toFixed(1)); o.el.setAttribute("y1", p.y.toFixed(1)); o.el.setAttribute("x2", q.x.toFixed(1)); o.el.setAttribute("y2", q.y.toFixed(1));
+        o.el.setAttribute("opacity", on ? 0.95 : 0.15); o.el.setAttribute("stroke-width", bagli(o.l) ? 2.8 : 1.6);
+      });
+      ets.forEach(function (o) {
+        var n = o.n, p = proje(n.x, n.y, n.z);
+        if (!p) { o.e.style.display = "none"; if (o.h) o.h.style.display = "none"; return; }
+        var k = Math.max(0.72, Math.min(1.35, 1700 / p.d)), r = Math.cbrt(deger(n)) * 5 * k * 0.9 + 6;
+        o.e.style.display = ""; o.e.style.fontSize = (11 * k).toFixed(1) + "px";
+        o.e.style.transform = "translate(" + (p.x - o.e.offsetWidth / 2).toFixed(1) + "px," + (p.y + r).toFixed(1) + "px)";
+        o.e.classList.toggle("sec", n.id === secili);
+        if (o.h) { o.h.style.display = ""; o.h.style.transform = "translate(" + p.x.toFixed(1) + "px," + p.y.toFixed(1) + "px) scale(" + k.toFixed(2) + ")"; }
+        if (n.id === secili) { secHalka.style.display = ""; secHalka.style.transform = "translate(" + p.x.toFixed(1) + "px," + p.y.toFixed(1) + "px) scale(" + k.toFixed(2) + ")"; }
+      });
+      if (!secili) secHalka.style.display = "none";
+      requestAnimationFrame(ciz);
+    }
+
+    // ---------- kamera
+    function kamera() { G.cameraPosition({ x: 160, y: 430, z: 1850 }, { x: -170, y: 250, z: 0 }, 0); }
+    kamera();
+    function boyut() { G.width(window.innerWidth).height(window.innerHeight); }
+    window.addEventListener("resize", boyut); boyut();
+
+    // ---------- panel
+    var panel = document.getElementById("panel");
+    function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+    function sec(id) {
+      secili = id; G.nodeColor(nodeRenk).linkColor(G.linkColor()).linkWidth(G.linkWidth());
+      if (!id) { panel.classList.remove("acik"); panel.innerHTML = ""; return; }
+      var n = byId[id], katman = D.layers[n.layer], hat = D.lines[n._lod];
+      var durum = n.tur === "bos-koltuk" ? "Boş koltuk (bot değil)" : n.pasif ? "Pasif bot" : n.tur === "bot" ? "Aktif bot" : n.tur === "kisisel" ? "Kişisel kol (AŞ ve Dernek dışı)" : n.tur === "tuzel" ? "Tüzel kişi (model)" : "İnsan organ";
+      var hatMetin = (n.lod || n.yerLod) ? hat.ad + " · " + hat.alt : "Hat atanmamış (pasif)";
+      if (n.lodMetin && /rezerv/.test(n.lodMetin)) hatMetin += " (rezerv)";
+      var kolAd = D.branches[n.branch].ad;
+      var gel = [], gid = [], yat = [];
+      links.forEach(function (l) {
+        var s = l.source.id, t = l.target.id; if (s !== id && t !== id) return;
+        var diger = byId[s === id ? t : s];
+        var tx = l.il.map(function (r) { return r.etiket; }).join(" · ");
+        var turler = l.il.map(function (r) { return r.tur; });
+        var oge = { n: diger, tx: tx, turler: turler };
+        if (l.tip === "yatay") yat.push(oge); else (s === id ? gid : gel).push(oge);
+      });
+      var tr = { yetki: "yetki", denetim: "denetim", sahiplik: "sahiplik" };
+      function liste(a, ok, on) {
+        return a.map(function (o) { return '<li><span class="' + ok + '">' + on + "</span> <a data-id=\"" + o.n.id + '">' + esc(o.n.ad) + "</a><small>" + o.turler.map(function (t) { return tr[t] || t; }).join(" + ") + ": " + esc(o.tx) + "</small></li>"; }).join("");
+      }
+      var h = '<button class="kapat" aria-label="Kapat">×</button><h2>' + esc(n.ad) + '</h2><div class="rozetler">' +
+        '<span class="r" style="border-color:' + katman.renk + '">' + esc(katman.ad) + '</span>' +
+        '<span class="r" style="border-color:' + hat.renk + '">' + esc(hatMetin) + '</span>' +
+        '<span class="r">' + durum + "</span></div><dl>" +
+        "<dt>Rol / unvan</dt><dd>" + esc(n.unvan) + "</dd>" +
+        "<dt>Rapor hattı</dt><dd>" + esc(n.raporHatti || "—") + "</dd>" +
+        "<dt>Savunma hattı numarası</dt><dd>" + ((n.lod || n.yerLod) ? esc(hat.ad) + " — " + esc(hat.alt) : "Yok (pasif)") + "</dd>" +
+        "<dt>Kol</dt><dd>" + esc(kolAd) + "</dd>" +
+        (n.botlar && n.botlar.toplam > 1 ? "<dt>Bot sayısı</dt><dd>" + n.botlar.toplam + " (bu tek düğümde toplanmıştır)</dd>" : "") +
+        "<dt>Görev açıklaması</dt><dd>" + esc(n.gorev) + "</dd>" +
+        (gel.length ? '<dt>Üstten gelen: denetim ve yetki (dikey)</dt><ul>' + liste(gel, "okd", "↓ ←") + "</ul>" : "") +
+        (gid.length ? '<dt>Aşağıya giden: denetim ve yetki (dikey)</dt><ul>' + liste(gid, "okd", "↓") + "</ul>" : "") +
+        (yat.length ? '<dt>Yatay iletişim</dt><ul>' + liste(yat, "oky", "↔") + "</ul>" : "") + "</dl>";
+      panel.innerHTML = h; panel.classList.add("acik");
+      panel.querySelector(".kapat").onclick = function () { sec(null); };
+      Array.prototype.forEach.call(panel.querySelectorAll("a[data-id]"), function (a) { a.onclick = function () { sec(a.getAttribute("data-id")); }; });
+      panel.scrollTop = 0;
+    }
+
+    window.__org = { graph: G, data: D, sayac: T, sec: sec, kamera: kamera };
+    requestAnimationFrame(ciz);
+    setTimeout(function () { document.body.setAttribute("data-hazir", "1"); }, 600);
+  }
+})();
+</script>
+</body>
+</html>

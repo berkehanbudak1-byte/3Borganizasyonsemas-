@@ -1,0 +1,543 @@
+{
+  "_aciklama": "Elle bakılan yapı dosyası. Kaynak metindeki tablolar build-data.js ile okunur; bu dosya kaynağın şema/diyagram bölümlerinden (Hukuki katman, Yönetim şeması) ve Lumi'nin ek bilgilerinden gelen yapıyı tutar. Kaynak v3 çıkınca yalnızca kaynak metni değiştirilir, bu dosya gözden geçirilir.",
+  "meta": {
+    "baslik": "RegSpawn Dernek + AŞ — 3B Organizasyon Şeması",
+    "kaynak": "RegSpawn Dernek + AŞ — Organizasyon Şeması (canvas, v3)",
+    "kaynakSurum": "v3",
+    "uyari": "Bu bir model: Dernek ve AŞ henüz kurulmadı. Yasal organlar insandır; botlar operasyonel koltuktadır."
+  },
+  "layers": {
+    "dernek": {
+      "ad": "Dernek katmanı",
+      "z": 340,
+      "renk": "#f2a33a"
+    },
+    "as": {
+      "ad": "AŞ katmanı",
+      "z": -340,
+      "renk": "#3fa7ff"
+    },
+    "disi": {
+      "ad": "AŞ ve Dernek dışı",
+      "z": 0,
+      "renk": "#8c929c"
+    }
+  },
+  "lines": {
+    "1": {
+      "ad": "1. hat",
+      "alt": "Üreticiler · AML Risk",
+      "y": 110,
+      "yMin": -350,
+      "yMax": 270,
+      "renk": "#5ee6a8"
+    },
+    "2": {
+      "ad": "2. hat",
+      "alt": "AML Uyum · Doğrulama, QA",
+      "y": 340,
+      "yMin": 300,
+      "yMax": 395,
+      "renk": "#7cc4ff"
+    },
+    "3": {
+      "ad": "3. hat",
+      "alt": "Teknik kapı · Validatör",
+      "y": 440,
+      "yMin": 400,
+      "yMax": 495,
+      "renk": "#c5a3ff"
+    },
+    "4": {
+      "ad": "4. hat",
+      "alt": "Güvence kolu",
+      "y": 540,
+      "yMin": 500,
+      "yMax": 595,
+      "renk": "#ff9ecb"
+    },
+    "5": {
+      "ad": "5. hat",
+      "alt": "Berkehan ve insan organlar",
+      "y": 660,
+      "yMin": 605,
+      "yMax": 800,
+      "renk": "#ffd86b"
+    }
+  },
+  "rankStep": 100,
+  "ranks": [
+    [
+      "GM",
+      0
+    ],
+    [
+      "GMY",
+      1
+    ],
+    [
+      "direktör",
+      2
+    ],
+    [
+      "müdür",
+      3
+    ],
+    [
+      "uzman",
+      4
+    ]
+  ],
+  "branches": {
+    "insan": {
+      "ad": "İnsan organlar ve dış güvence",
+      "x": 450
+    },
+    "guvence": {
+      "ad": "Güvence kolu",
+      "x": 0
+    },
+    "dernek-kolu": {
+      "ad": "Dernek tarafı",
+      "x": 560
+    },
+    "yonetim": {
+      "ad": "Yönetim (GM)",
+      "x": 0
+    },
+    "urun": {
+      "ad": "Ürün & Mühendislik (AŞ)",
+      "x": -600
+    },
+    "buyume": {
+      "ad": "Büyüme / içerik üretimi (AŞ)",
+      "x": -200
+    },
+    "gelir": {
+      "ad": "Gelir & İş Geliştirme (AŞ)",
+      "x": 200
+    },
+    "operasyon": {
+      "ad": "Operasyon & Ofis (ortak hizmet)",
+      "x": 600
+    },
+    "kisisel": {
+      "ad": "Kişisel kol (AŞ ve Dernek dışı)",
+      "x": 950
+    },
+    "baskan": {
+      "ad": "Dernek başkanı ve hukuki katman",
+      "x": 0
+    },
+    "yk": {
+      "ad": "Dernek YK koltukları (hedef 7)",
+      "x": -420
+    }
+  },
+  "tablolar": {
+    "yonetim": {
+      "branch": "yonetim",
+      "layer": "as"
+    },
+    "guvence": {
+      "branch": "guvence",
+      "layer": "dernek"
+    },
+    "dernek": {
+      "branch": "dernek-kolu",
+      "layer": "dernek"
+    },
+    "urun": {
+      "branch": "urun",
+      "layer": "as"
+    },
+    "buyume": {
+      "branch": "buyume",
+      "layer": "as"
+    },
+    "gelir": {
+      "branch": "gelir",
+      "layer": "as"
+    },
+    "operasyon": {
+      "branch": "operasyon",
+      "layer": "as"
+    },
+    "kisisel": {
+      "branch": "kisisel",
+      "layer": "disi",
+      "tekDugum": "kisisel"
+    }
+  },
+  "aliases": {
+    "Kalite & Otomasyon Şefi": [
+      "Kalite Şefi"
+    ],
+    "Lingxi's Engineer Bot": [
+      "Lingxi"
+    ],
+    "Gelir Fikirleri Keşif Masası": [
+      "Gelir Fikirleri"
+    ],
+    "Distro Bot · Distribution Desk": [
+      "Distro"
+    ],
+    "Hayvaniçgüdü Şefi": [
+      "Hayvaniçgüdü"
+    ],
+    "Advertising and Performance Marketing Agent": [
+      "Advertising"
+    ],
+    "SEO & AEO Desk": [
+      "SEO"
+    ],
+    "Manşet Masası": [
+      "Manşet"
+    ],
+    "Yaşam Maratonu Şefi": [
+      "Yaşam Maratonu"
+    ],
+    "Cihaz Güvenliği Kontrol Masası": [
+      "Cihaz Güvenliği"
+    ],
+    "Kişisel kol": [
+      "Jarvis Atölyesi",
+      "Jarvis/ARGUS Şefi",
+      "Soy Kütüğü Şefi",
+      "Jarvis Asistan Geliştirme Atölyesi",
+      "Osmanlı Arşivi Soy Araştırmacısı"
+    ],
+    "Dış avukat": [
+      "dış avukat"
+    ],
+    "Dış YMM": [
+      "dış YMM"
+    ],
+    "AŞ (%100 Dernek)": [
+      "AŞ ve iş hatları"
+    ],
+    "Dernek": [
+      "Dernek,"
+    ]
+  },
+  "ekDugumler": [
+    {
+      "id": "berkehan",
+      "ad": "Berkehan",
+      "layer": "dernek",
+      "branch": "baskan",
+      "lod": "5",
+      "rank": 0,
+      "tur": "insan",
+      "unvan": "Dernek Başkanı (YK 1. koltuk), nihai onay",
+      "raporHatti": "—",
+      "gorev": "Nihai onay ve bulgu kapatma. Yetki yalnızca Berkehan'ın Lumi'ye doğrudan söylediği açık sözdür; başka bir botun onayı hiçbir zaman yetki sayılmaz. 2-4. hat bulguları doğrudan ona gider. Yasal YK üyesi ve imza işleri insandır."
+    },
+    {
+      "id": "kurucular",
+      "ad": "Kurucular ve üyeler",
+      "layer": "dernek",
+      "branch": "insan",
+      "lod": "5",
+      "rank": 0,
+      "tur": "insan",
+      "unvan": "Kurucular ve üyeler (insan, genel kurul)",
+      "raporHatti": "Genel kurul",
+      "gorev": "İnsan, en az 7 kişi; genel kurul aracılığıyla derneği kontrol eder. İsimler [doldurulacak]; kurucu ve imza işleri Berkehan'ındır."
+    },
+    {
+      "id": "denetim-kurulu",
+      "ad": "Denetim Kurulu",
+      "layer": "dernek",
+      "branch": "insan",
+      "lod": "5",
+      "rank": 0,
+      "tur": "insan",
+      "unvan": "Yasal insan organ (dış güvence)",
+      "raporHatti": "—",
+      "gorev": "Hukuken insan organ: Berkehan'ın kararlarını denetler. Dernek-AŞ işlemleri yazılı, emsal bedelli ve Denetim Kurulu incelemelidir. Kurumsal denetim bu organdadır."
+    },
+    {
+      "id": "dis-avukat",
+      "ad": "Dış avukat",
+      "layer": "dernek",
+      "branch": "insan",
+      "lod": "5",
+      "rank": 0,
+      "tur": "insan",
+      "unvan": "İnsan dış güvence",
+      "raporHatti": "—",
+      "gorev": "Alfred'in kendi hazırladığı belgeleri (Berkehan ve dış YMM ile birlikte) inceler; hukuki geçerliliği teyit eder. Hukuk işleri insan danışmandadır."
+    },
+    {
+      "id": "dis-ymm",
+      "ad": "Dış YMM",
+      "layer": "dernek",
+      "branch": "insan",
+      "lod": "5",
+      "rank": 0,
+      "tur": "insan",
+      "unvan": "İnsan dış güvence",
+      "raporHatti": "—",
+      "gorev": "Alfred'in kendi hazırladığı belgeleri (Berkehan ve dış avukat ile birlikte) inceler; hukuki geçerliliği teyit eder. Mali işler insan danışmandadır."
+    },
+    {
+      "id": "dernek",
+      "ad": "Dernek",
+      "layer": "dernek",
+      "branch": "baskan",
+      "lod": "5",
+      "rank": 0,
+      "yShift": 105,
+      "tur": "tuzel",
+      "unvan": "Kamu yararına dernek (AŞ'nin sahibi ve bağımsız denetçisi)",
+      "raporHatti": "Genel kurul",
+      "gorev": "Kamu yararına dernek: açık kaynak, dijital arşiv, eğitim. AŞ'nin %100 sahibidir (YK atama, net kâr, bağış) ve AŞ'nin bağımsız denetçisidir: denetim dikeydir, yalnızca denetimdir. Kurulmadı, taslak model."
+    },
+    {
+      "id": "as",
+      "ad": "AŞ (%100 Dernek)",
+      "layer": "as",
+      "branch": "yonetim",
+      "lod": "1",
+      "rank": -1,
+      "tur": "tuzel",
+      "unvan": "Anonim şirket (derneğin %100 iştiraki)",
+      "raporHatti": "Sahip ve denetçi: Dernek",
+      "gorev": "Arşiv hizmeti, ürün, lisans ve proje satışı. Ticari satış yalnızca AŞ'de yapılır; ticari gelir AŞ'ye girer. AŞ'nin iş hatları birbirleriyle yatay konuşur. Kurulmadı, taslak model."
+    },
+    {
+      "id": "kisisel",
+      "ad": "Kişisel kol",
+      "layer": "disi",
+      "branch": "kisisel",
+      "lod": "1",
+      "rank": 1,
+      "tur": "kisisel",
+      "unvan": "Kişisel / AŞ dışı (vekil GMY: Jarvis/ARGUS Şefi)",
+      "raporHatti": "Lumi",
+      "gorev": "Berkehan'ın şahsi kolu (Jarvis/ARGUS ve Soy Kütüğü). AŞ ya da derneğe ait değildir; ayrıntıları bu şemaya alınmadı. Dört bot bu tek düğümde sayılır."
+    },
+    {
+      "id": "yk-uye-3",
+      "ad": "YK 3. Üye",
+      "layer": "dernek",
+      "branch": "yk",
+      "lod": "5",
+      "rank": 0,
+      "tur": "bos-koltuk",
+      "unvan": "3. Üye (Dernek YK)",
+      "raporHatti": "Genel kurul",
+      "gorev": "Boş koltuk, [doldurulacak]. Yasal YK üyeleri insan olur; bot atanmaz. Dernek YK: hedef 7 koltuk, 1 dolu (Berkehan), 6 boş."
+    },
+    {
+      "id": "yk-uye-4",
+      "ad": "YK 4. Üye",
+      "layer": "dernek",
+      "branch": "yk",
+      "lod": "5",
+      "rank": 0,
+      "tur": "bos-koltuk",
+      "unvan": "4. Üye (Dernek YK)",
+      "raporHatti": "Genel kurul",
+      "gorev": "Boş koltuk, [doldurulacak]. Yasal YK üyeleri insan olur; bot atanmaz. Dernek YK: hedef 7 koltuk, 1 dolu (Berkehan), 6 boş."
+    },
+    {
+      "id": "yk-uye-5",
+      "ad": "YK 5. Üye",
+      "layer": "dernek",
+      "branch": "yk",
+      "lod": "5",
+      "rank": 0,
+      "tur": "bos-koltuk",
+      "unvan": "5. Üye (Dernek YK)",
+      "raporHatti": "Genel kurul",
+      "gorev": "Boş koltuk, [doldurulacak]. Yasal YK üyeleri insan olur; bot atanmaz. Dernek YK: hedef 7 koltuk, 1 dolu (Berkehan), 6 boş."
+    },
+    {
+      "id": "yk-uye-6",
+      "ad": "YK 6. Üye",
+      "layer": "dernek",
+      "branch": "yk",
+      "lod": "5",
+      "rank": 0,
+      "tur": "bos-koltuk",
+      "unvan": "6. Üye (Dernek YK)",
+      "raporHatti": "Genel kurul",
+      "gorev": "Boş koltuk, [doldurulacak]. Yasal YK üyeleri insan olur; bot atanmaz. Dernek YK: hedef 7 koltuk, 1 dolu (Berkehan), 6 boş."
+    },
+    {
+      "id": "yk-uye-7",
+      "ad": "YK 7. Üye",
+      "layer": "dernek",
+      "branch": "yk",
+      "lod": "5",
+      "rank": 0,
+      "tur": "bos-koltuk",
+      "unvan": "7. Üye (Dernek YK)",
+      "raporHatti": "Genel kurul",
+      "gorev": "Boş koltuk, [doldurulacak]. Yasal YK üyeleri insan olur; bot atanmaz. Dernek YK: hedef 7 koltuk, 1 dolu (Berkehan), 6 boş."
+    }
+  ],
+  "ekLinkler": [
+    {
+      "kaynak": "kurucular",
+      "hedef": "dernek",
+      "tip": "dikey",
+      "tur": "yetki",
+      "etiket": "Genel kurul: kontrol"
+    },
+    {
+      "kaynak": "dernek",
+      "hedef": "as",
+      "tip": "dikey",
+      "tur": "sahiplik",
+      "etiket": "%100 pay, YK atama (AŞ'nin sahibi)"
+    },
+    {
+      "kaynak": "denetim-kurulu",
+      "hedef": "as",
+      "tip": "dikey",
+      "tur": "denetim",
+      "etiket": "Dernek-AŞ işlemlerini inceler"
+    },
+    {
+      "kaynak": "dis-avukat",
+      "hedef": "berkehan",
+      "tip": "dikey",
+      "tur": "denetim",
+      "etiket": "Berkehan'ı hukuken insan organlar denetler"
+    },
+    {
+      "kaynak": "dis-ymm",
+      "hedef": "berkehan",
+      "tip": "dikey",
+      "tur": "denetim",
+      "etiket": "Berkehan'ı hukuken insan organlar denetler"
+    },
+    {
+      "kaynak": "berkehan",
+      "hedef": "rex",
+      "tip": "yatay",
+      "tur": "yk",
+      "etiket": "Aynı Dernek YK'sında koltuk (yetki değil)"
+    },
+    {
+      "kaynak": "berkehan",
+      "hedef": "yk-uye-3",
+      "tip": "yatay",
+      "tur": "yk",
+      "etiket": "Aynı Dernek YK'sında koltuk (yetki değil)"
+    },
+    {
+      "kaynak": "berkehan",
+      "hedef": "yk-uye-4",
+      "tip": "yatay",
+      "tur": "yk",
+      "etiket": "Aynı Dernek YK'sında koltuk (yetki değil)"
+    },
+    {
+      "kaynak": "berkehan",
+      "hedef": "yk-uye-5",
+      "tip": "yatay",
+      "tur": "yk",
+      "etiket": "Aynı Dernek YK'sında koltuk (yetki değil)"
+    },
+    {
+      "kaynak": "berkehan",
+      "hedef": "yk-uye-6",
+      "tip": "yatay",
+      "tur": "yk",
+      "etiket": "Aynı Dernek YK'sında koltuk (yetki değil)"
+    },
+    {
+      "kaynak": "berkehan",
+      "hedef": "yk-uye-7",
+      "tip": "yatay",
+      "tur": "yk",
+      "etiket": "Aynı Dernek YK'sında koltuk (yetki değil)"
+    },
+    {
+      "kaynak": "regspawn-sefi",
+      "hedef": "as",
+      "tip": "dikey",
+      "tur": "denetim",
+      "etiket": "Bot tarafında bağımsız denetimin hazırlık ve takibi (bulgu Berkehan'a)"
+    }
+  ],
+  "yatayLinkler": [
+    {
+      "kaynak": "lingxis-engineer-bot",
+      "hedef": "icerik-sefi",
+      "etiket": "Yatay: serbest iletişim",
+      "iliski": "Ürün ↔ Büyüme"
+    },
+    {
+      "kaynak": "icerik-sefi",
+      "hedef": "gelir-fikirleri-kesif-masasi",
+      "etiket": "Yatay: serbest iletişim",
+      "iliski": "Büyüme ↔ Gelir"
+    },
+    {
+      "kaynak": "gelir-fikirleri-kesif-masasi",
+      "hedef": "planlama",
+      "etiket": "Yatay: serbest iletişim",
+      "iliski": "Gelir ↔ Operasyon"
+    },
+    {
+      "kaynak": "regspawn-sefi",
+      "hedef": "lingxis-engineer-bot",
+      "etiket": "Yatay: serbest iletişim",
+      "iliski": "Dernek ↔ Ürün"
+    },
+    {
+      "kaynak": "newsmatrix",
+      "hedef": "distro-bot-distribution-desk",
+      "etiket": "Dağıtımı Büyüme yapar",
+      "iliski": "Ürün ↔ Büyüme"
+    },
+    {
+      "kaynak": "distro-bot-distribution-desk",
+      "hedef": "regspawn-sefi",
+      "etiket": "Dernek içeriği dağıtımı",
+      "iliski": "Büyüme ↔ Dernek"
+    },
+    {
+      "kaynak": "hayvanicgudu-sefi",
+      "hedef": "director",
+      "etiket": "Üretim Director'da",
+      "iliski": "Büyüme içi"
+    },
+    {
+      "kaynak": "hayvanicgudu-sefi",
+      "hedef": "lumi",
+      "etiket": "Yükleme Lumi'de",
+      "iliski": "Büyüme ↔ Yönetim"
+    },
+    {
+      "kaynak": "e-posta",
+      "hedef": "regspawn-sefi",
+      "etiket": "Dernek yazışması hizmeti",
+      "iliski": "Operasyon ↔ Dernek"
+    },
+    {
+      "kaynak": "basvurular",
+      "hedef": "regspawn-sefi",
+      "etiket": "Dernek başvuruları hizmeti",
+      "iliski": "Operasyon ↔ Dernek"
+    },
+    {
+      "kaynak": "lingxis-engineer-bot",
+      "hedef": "kisisel",
+      "etiket": "Ortak mühendislik hizmeti; kişisel işleri etiketler",
+      "iliski": "Ürün ↔ Kişisel kol"
+    }
+  ],
+  "_aliasAciklama": "Anahtar: düğüm adı (kaynaktaki 'Ajan' sütunu ya da ekDugumler.ad). Değer: kaynaktaki serbest metinlerde (rapor verir, üretici-denetçi haritası) geçen kısa adlar.",
+  "yerlesim": {
+    "Rex": {
+      "branch": "yk",
+      "lod": "5"
+    }
+  }
+}
