@@ -1,0 +1,235 @@
+{
+  "_aciklama": "Elle bakılan yapı. Düğümler kadro tablolarından gelir (v3.2). Özet, bölüm 2 diyagramı, YK 7 koltuk tablosu ve bölüm 12 envanteri sayılmaz. Görev metninden çıkarılan yatay kenarlar üretilmez.",
+  "meta": {
+    "baslik": "RegSpawn Dernek + AŞ — 3B Organizasyon Şeması",
+    "kaynak": "RegSpawn Dernek + AŞ — Organizasyon Şeması (v3.2 kadro)",
+    "kaynakSurum": "v3.2",
+    "uyari": "Bu bir model: Dernek ve AŞ henüz kurulmadı. Yasal organlar insandır; botlar operasyonel koltuktadır."
+  },
+  "layers": {
+    "dernek": {
+      "ad": "Dernek katmanı",
+      "z": 340,
+      "renk": "#f2a33a"
+    },
+    "as": {
+      "ad": "AŞ katmanı",
+      "z": -340,
+      "renk": "#3fa7ff"
+    },
+    "disi": {
+      "ad": "AŞ ve Dernek dışı",
+      "z": 0,
+      "renk": "#8c929c"
+    }
+  },
+  "lines": {
+    "1": {
+      "ad": "1. hat",
+      "alt": "Üreticiler · AML Risk",
+      "y": 110,
+      "yMin": -350,
+      "yMax": 270,
+      "renk": "#5ee6a8"
+    },
+    "2": {
+      "ad": "2. hat",
+      "alt": "AML Uyum · Doğrulama, QA",
+      "y": 340,
+      "yMin": 300,
+      "yMax": 395,
+      "renk": "#7cc4ff"
+    },
+    "3": {
+      "ad": "3. hat",
+      "alt": "Teknik kapı · Validatör",
+      "y": 440,
+      "yMin": 400,
+      "yMax": 495,
+      "renk": "#c5a3ff"
+    },
+    "4": {
+      "ad": "4. hat",
+      "alt": "Güvence kolu",
+      "y": 540,
+      "yMin": 500,
+      "yMax": 595,
+      "renk": "#ff9ecb"
+    },
+    "5": {
+      "ad": "5. hat",
+      "alt": "Berkehan ve insan organlar",
+      "y": 660,
+      "yMin": 605,
+      "yMax": 800,
+      "renk": "#ffd86b"
+    }
+  },
+  "rankStep": 100,
+  "ranks": [
+    [
+      "GM",
+      0
+    ],
+    [
+      "GMY",
+      1
+    ],
+    [
+      "direktör",
+      2
+    ],
+    [
+      "müdür",
+      3
+    ],
+    [
+      "uzman",
+      4
+    ]
+  ],
+  "branches": {
+    "insan": {
+      "ad": "İnsan organlar ve dış güvence",
+      "x": 450
+    },
+    "guvence": {
+      "ad": "Güvence kolu",
+      "x": 0
+    },
+    "dernek-kolu": {
+      "ad": "Dernek tarafı",
+      "x": 560
+    },
+    "yonetim": {
+      "ad": "Yönetim (GM)",
+      "x": 0
+    },
+    "urun": {
+      "ad": "Ürün & Mühendislik (AŞ)",
+      "x": -600
+    },
+    "buyume": {
+      "ad": "Büyüme / içerik üretimi (AŞ)",
+      "x": -200
+    },
+    "gelir": {
+      "ad": "Gelir & İş Geliştirme (AŞ)",
+      "x": 200
+    },
+    "operasyon": {
+      "ad": "Operasyon & Ofis (ortak hizmet)",
+      "x": 600
+    },
+    "kisisel": {
+      "ad": "Kişisel kol (AŞ ve Dernek dışı)",
+      "x": 950
+    },
+    "baskan": {
+      "ad": "Dernek başkanı ve hukuki katman",
+      "x": 0
+    },
+    "yk": {
+      "ad": "Dernek YK koltukları (hedef 7)",
+      "x": -420
+    }
+  },
+  "tablolar": {
+    "yonetim": {
+      "branch": "yonetim",
+      "layer": "as"
+    },
+    "guvence": {
+      "branch": "guvence",
+      "layer": "dernek"
+    },
+    "dernek": {
+      "branch": "dernek-kolu",
+      "layer": "dernek"
+    },
+    "urun": {
+      "branch": "urun",
+      "layer": "as"
+    },
+    "buyume": {
+      "branch": "buyume",
+      "layer": "as"
+    },
+    "gelir": {
+      "branch": "gelir",
+      "layer": "as"
+    },
+    "operasyon": {
+      "branch": "operasyon",
+      "layer": "as"
+    },
+    "kisisel": {
+      "branch": "kisisel",
+      "layer": "disi"
+    }
+  },
+  "aliases": {
+    "Kalite & Otomasyon Şefi": [
+      "Kalite Şefi"
+    ],
+    "Lingxi's Engineer Bot": [
+      "Lingxi"
+    ],
+    "Gelir Fikirleri Keşif Masası": [
+      "Gelir Fikirleri"
+    ],
+    "Distro Bot · Distribution Desk": [
+      "Distro"
+    ],
+    "Hayvaniçgüdü Şefi": [
+      "Hayvaniçgüdü"
+    ],
+    "Advertising and Performance Marketing Agent": [
+      "Advertising"
+    ],
+    "SEO & AEO Desk": [
+      "SEO"
+    ],
+    "Manşet Masası": [
+      "Manşet"
+    ],
+    "Yaşam Maratonu Şefi": [
+      "Yaşam Maratonu"
+    ],
+    "Cihaz Güvenliği Kontrol Masası": [
+      "Cihaz Güvenliği"
+    ],
+    "Berkehan": [
+      "nihai yetki",
+      "dış karar verici"
+    ],
+    "Jarvis Asistan Geliştirme Atölyesi": [
+      "Jarvis Atölyesi"
+    ],
+    "Rex": [
+      "Rex (bot)"
+    ]
+  },
+  "ekDugumler": [
+    {
+      "id": "berkehan",
+      "ad": "Berkehan",
+      "layer": "dernek",
+      "branch": "baskan",
+      "lod": "5",
+      "rank": 0,
+      "tur": "insan",
+      "unvan": "Nihai yetki (dış karar verici)",
+      "raporHatti": "—",
+      "gorev": "Nihai onay ve bulgu kapatma. Şemada ayrı bir kutu değil; merkezdeki otorite. Yetki yalnızca Berkehan'ın Lumi'ye doğrudan söylediği açık sözdür. Validatör onayı olmadan merge yoktur."
+    }
+  ],
+  "ekLinkler": [],
+  "_aliasAciklama": "Anahtar: düğüm adı (kaynaktaki 'Ajan' sütunu ya da ekDugumler.ad). Değer: kaynaktaki serbest metinlerde (rapor verir, üretici-denetçi haritası) geçen kısa adlar.",
+  "yerlesim": {
+    "Rex": {
+      "branch": "yk",
+      "lod": "5"
+    }
+  }
+}

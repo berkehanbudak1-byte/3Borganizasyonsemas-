@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RegSpawn Dernek + AŞ — 3B Organizasyon Şeması</title>
+<link rel="canonical" href="https://berkehanbudak1-byte.github.io/regspawn-org-3b/">
+<meta property="og:url" content="https://berkehanbudak1-byte.github.io/regspawn-org-3b/">
+<style>
+  @font-face {
+    font-family: "Inter";
+    src: url("fonts/inter/InterVariable.woff2") format("woff2");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+  }
+  :root {
+    --bg: #070910;
+    --panel: rgba(12, 16, 28, 0.82);
+    --kenar: rgba(228, 194, 122, 0.28);
+    --yazi: #f4f1ea;
+    --soluk: #a8b0c0;
+    --altin: #e4c27a;
+    --mavi: #8eb4e8;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--yazi); font: 14px/1.45 Inter, "Segoe UI", sans-serif; }
+  body {
+    background:
+      radial-gradient(900px 520px at 50% 42%, rgba(36, 48, 78, 0.45), transparent 62%),
+      radial-gradient(1200px 800px at 50% 100%, #10141f, var(--bg) 70%);
+  }
+  #sahne, #etiketler, #vinyet { position: absolute; inset: 0; }
+  #sahne { z-index: 0; }
+  #sahne canvas { display: block; width: 100%; height: 100%; }
+  #etiketler { z-index: 2; pointer-events: none; overflow: hidden; }
+  #vinyet { z-index: 1; pointer-events: none; background: radial-gradient(70% 70% at 50% 46%, transparent 55%, rgba(0, 0, 0, 0.45) 100%); }
+  .et { position: absolute; left: 0; top: 0; max-width: 128px; text-align: center; font-size: 12px; font-weight: 560; letter-spacing: 0.01em; color: #f7f4ee; text-shadow: 0 1px 2px #000, 0 0 8px #000; pointer-events: none; }
+  .et.pasif { opacity: 0.55; font-style: italic; }
+  .et.bos { color: #d5dbe8; }
+  .et.sec, .et.uzer { color: #fff; font-weight: 700; }
+  .ikon { position: absolute; left: 0; top: 0; pointer-events: auto; cursor: pointer; filter: drop-shadow(0 0 5px rgba(228, 194, 122, 0.35)); }
+  .ikon.sec { filter: drop-shadow(0 0 8px rgba(244, 241, 234, 0.55)); }
+  .ikon svg { width: 100%; height: 100%; display: block; }
+  #hud {
+    position: absolute; z-index: 4; left: 16px; top: 16px; bottom: 16px; width: 320px;
+    overflow: auto; padding: 16px 16px 12px; border-radius: 16px;
+    background: var(--panel); border: 1px solid var(--kenar);
+    backdrop-filter: blur(10px); box-shadow: 0 16px 50px rgba(0, 0, 0, 0.35);
+  }
+  #hud h1 { font-size: 16px; font-weight: 650; margin: 0 0 4px; letter-spacing: -0.01em; }
+  #altbaslik { color: var(--soluk); font-size: 12px; margin-bottom: 10px; }
+  #sayac { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0 0 12px; }
+  #sayac div { background: rgba(8, 10, 18, 0.65); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 10px; padding: 6px 2px; text-align: center; }
+  #sayac b { display: block; font-size: 18px; font-weight: 680; font-variant-numeric: tabular-nums; }
+  #sayac span { font-size: 10px; color: var(--soluk); }
+  #hud h2 { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--soluk); margin: 12px 0 6px; }
+  .lej { display: flex; align-items: center; gap: 8px; margin: 4px 0; font-size: 13px; }
+  .nokta { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+  .halka { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid #d5dbe8; flex: none; }
+  #uyari { margin-top: 12px; color: var(--soluk); font-size: 12px; }
+  #onay {
+    margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--kenar);
+    color: var(--altin); font-size: 12.5px; font-weight: 600;
+  }
+  #lejToggle {
+    display: none; margin: 0 0 8px; background: transparent; color: var(--yazi);
+    border: 1px solid var(--kenar); border-radius: 999px; padding: 4px 10px; font: inherit; cursor: pointer;
+  }
+  #panel {
+    position: absolute; z-index: 5; top: 16px; right: 16px; bottom: 16px; width: min(380px, calc(100% - 360px));
+    display: none; overflow: auto; padding: 18px 18px 20px; border-radius: 16px;
+    background: rgba(10, 14, 24, 0.92); border: 1px solid var(--kenar);
+    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.45);
+  }
+  #panel.acik { display: block; }
+  #panel h2 { margin: 8px 28px 4px 0; font-size: 20px; }
+  #panel .kapat { position: absolute; right: 10px; top: 8px; background: none; border: 0; color: var(--soluk); font-size: 22px; cursor: pointer; }
+  .panel-ikon { width: 84px; height: 84px; }
+  .panel-ikon svg { width: 100%; height: 100%; }
+  #panel .rozetler { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+  #panel .r { font-size: 11px; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--kenar); color: var(--soluk); }
+  #panel dt { color: var(--soluk); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; margin-top: 12px; }
+  #panel dd { margin: 4px 0 0; }
+  #panel .hatlar p { margin: 8px 0 0; }
+  #hata { position: absolute; z-index: 9; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 28px; background: var(--bg); }
+  body.mobil #hud {
+    left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; max-height: none; padding: 10px 12px 8px;
+  }
+  body.mobil #altbaslik { display: none; }
+  body.mobil #hud h1 { font-size: 15px; margin-bottom: 6px; }
+  body.mobil #sayac { margin-bottom: 6px; }
+  body.mobil #sayac b { font-size: 16px; }
+  body.mobil #sayac div { padding: 4px 2px; }
+  body.mobil #onay { margin-top: 8px; padding-top: 8px; font-size: 12px; }
+  body.mobil #lejToggle { display: inline-block; margin-bottom: 0; }
+  body.mobil #panel.acik {
+    left: 8px; right: 8px; top: 8px; bottom: auto; width: auto;
+    max-height: calc(100% - var(--dock, 160px) - 20px);
+  }
+</style>
+</head>
+<body>
+<div id="sahne"></div>
+<div id="vinyet" aria-hidden="true"></div>
+<div id="etiketler"></div>
+<aside id="hud">
+  <h1 id="baslik">RegSpawn Dernek + AŞ</h1>
+  <div id="altbaslik">3B organizasyon şeması</div>
+  <div id="sayac" aria-label="Bot sayıları"></div>
+  <button id="lejToggle" type="button" aria-expanded="false" aria-controls="lej">Gösterge</button>
+  <div id="lej">
+    <h2>Gök cisimleri</h2>
+    <div class="lej"><span class="nokta" style="background:#fff3d4"></span><span>Yıldız — nihai yetki</span></div>
+    <div class="lej"><span class="nokta" style="background:#e4c27a"></span><span>Gezegen — şef ve koltuk</span></div>
+    <div class="lej"><span class="nokta" style="background:#8eb4e8"></span><span>Uydu — bot</span></div>
+    <div class="lej"><span class="nokta" style="background:#5c5344"></span><span>Soluk — pasif bot</span></div>
+    <div class="lej"><span class="halka"></span><span>Hayalet halka — boş koltuk</span></div>
+    <h2>İki düzen</h2>
+    <div id="lejKatman"></div>
+    <p id="uyari"></p>
+  </div>
+  <p id="onay">Hiçbir onay adımı atlanamaz; Validatör ve Berkehan onayı dahil.</p>
+</aside>
+<aside id="panel" aria-live="polite"></aside>
+<div id="hata"></div>
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three/build/three.module.js",
+    "three/addons/": "./vendor/three/addons/"
+  }
+}
+</script>
+<script type="module" src="galaxy.js" integrity="sha384-nVehFbKQpPECKnEg8KlogEygMouU4opjzvbWcZzlyA5C97wACtz3tKhto9pLZb+8" crossorigin="anonymous"></script>
+</body>
+</html>
