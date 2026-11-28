@@ -11,6 +11,9 @@ var LABEL_NEAR = 24;
 var LABEL_PUSH = 0;
 var CLIP_LABELS = false;
 var COVER_PANEL = false;
+var EXTRA_SEG = false;
+var FIT_NOOP = false;
+var YER_NOOP = false;
 var DPR_CAP = 2;
 var TRAIL_FADE = [0.42, 0.28, 0.16, 0.07, 0.02];
 
@@ -54,8 +57,6 @@ function basla(D) {
     d.innerHTML = "<b>" + T[k[0]] + "</b><span>" + k[1] + "</span>";
     sy.appendChild(d);
   });
-  document.getElementById("baslik").textContent = D.meta.baslik;
-  document.getElementById("altbaslik").textContent = D.meta.kaynak;
   document.getElementById("uyari").textContent = D.meta.uyari;
 
   var lk = document.getElementById("lejKatman");
@@ -654,6 +655,14 @@ function basla(D) {
           nEdge++;
         });
       });
+      if (EXTRA_SEG && nEdge < MAX_E && byId["hayvanicgudu-sefi"] && byId.lumi) {
+        var ea = byId["hayvanicgudu-sefi"];
+        var eb = byId.lumi;
+        var ox = nEdge * 6;
+        ePos[ox] = ea._pos.x; ePos[ox + 1] = ea._pos.y; ePos[ox + 2] = ea._pos.z;
+        ePos[ox + 3] = eb._pos.x; ePos[ox + 4] = eb._pos.y; ePos[ox + 5] = eb._pos.z;
+        nEdge++;
+      }
     }
     edgeGeo.setDrawRange(0, nEdge * 2);
     edgeGeo.attributes.position.needsUpdate = true;
@@ -776,18 +785,39 @@ function basla(D) {
     allowFit = false;
     var n = byId[id];
     if (!n) return;
-    var dist = n._kind === "yildiz" ? 26 : n._kind === "uydu" ? 16 : 22;
-    if (gorunum === "kume") dist = n._kind === "yildiz" ? 42 : ((kids[n.id] && kids[n.id].length) ? 30 : 18);
-    var from = camera.position.clone().sub(controls.target);
-    if (from.lengthSq() < 1) from.set(0.4, 0.8, 0.45);
-    from.setLength(dist);
+    var group = [n];
+    (kids[n.id] || []).forEach(function (c) { if (shown(c)) group.push(c); });
+    var savedP = camera.position.clone();
+    var savedT = controls.target.clone();
+    var savedUp = camera.up.clone();
+    focusList = group;
+    var best = 80;
+    var lo = 6;
+    var hi = 1400;
+    if (!nodesFit(hi)) best = hi;
+    else {
+      for (var s = 0; s < 14; s++) {
+        var mid = (lo + hi) / 2;
+        if (nodesFit(mid)) { best = mid; hi = mid; }
+        else lo = mid;
+      }
+    }
+    nodesFit(best);
+    var toP = camera.position.clone();
+    var toT = controls.target.clone();
+    focusList = null;
+    camera.up.copy(savedUp);
+    camera.position.copy(savedP);
+    controls.target.copy(savedT);
+    camera.lookAt(savedT);
+    camera.updateMatrixWorld(true);
     fly = {
       t0: performance.now(),
       dur: 780,
-      fromP: camera.position.clone(),
-      toP: n._pos.clone().add(from),
-      fromT: controls.target.clone(),
-      toT: n._pos.clone(),
+      fromP: savedP,
+      toP: toP,
+      fromT: savedT,
+      toT: toT,
     };
     controls.enabled = false;
   }
@@ -954,12 +984,15 @@ function basla(D) {
       var yakin = zoom < fitDist * 0.72 || bodyPx(o.n) >= 12;
       var onemli = o.n.id === secili || o.n.id === hover;
       var tepe = o.n.id === "berkehan" || o.n.raporId === "berkehan" || o.n.icon;
-      var dar = mobil && gorunum === "kume" && !yakin && !onemli && !tepe;
+      var cocuk = (kids[o.n.id] || []).length;
+      var chief = o.n._kind === "gezegen" && cocuk > 0;
+      var dar = mobil && gorunum === "kume" && !yakin && !onemli && !tepe && !chief;
       var botGizle = gorunum === "kume" && o.n._kind === "uydu" && !o.n.icon && !yakin && !onemli;
       var gokGizle = gorunum === "gok" && o.n._kind === "uydu" && !o.n.icon && !onemli && !gokZoom && !yakin;
       if (dar || botGizle || gokGizle) { o.e.style.display = "none"; return; }
       o.e.style.display = "";
-      var chief = o.n._kind === "gezegen" && kids[o.n.id] && kids[o.n.id].length;
+      o.e.style.fontSize = "12px";
+      o.e.style.lineHeight = "16px";
       var pri = (o.n.id === secili || o.n.id === hover) ? 200
         : o.n._kind === "yildiz" ? 100
         : chief ? 96
@@ -1075,6 +1108,7 @@ function basla(D) {
     });
   }
 
+  var focusList = null;
   var lookGok = new THREE.Vector3(0.46, 0.32, 0.83).normalize();
   var lookKume = new THREE.Vector3(0.2, 0.9, 0.38).normalize();
   var fitCenter = new THREE.Vector3();
@@ -1088,14 +1122,17 @@ function basla(D) {
       lim = { left: Math.max(m, hud.right + 6), right: window.innerWidth - m, top: m, bottom: window.innerHeight - m };
     }
     var panelEl = document.getElementById("panel");
-    if (!document.body.classList.contains("mobil") && panelEl.classList.contains("acik")) {
+    if (panelEl.classList.contains("acik")) {
       var prc = panelEl.getBoundingClientRect();
-      if (prc.width > 2) lim.right = Math.min(lim.right, prc.left - 8);
+      if (prc.width > 2 && prc.height > 2) {
+        if (document.body.classList.contains("mobil")) lim.top = Math.max(lim.top, prc.bottom + 8);
+        else lim.right = Math.min(lim.right, prc.left - 8);
+      }
     }
     return lim;
   }
   function nodesFit(dist) {
-    var list = nodes.filter(shown);
+    var list = focusList || nodes.filter(shown);
     var boxMin = new THREE.Vector3(Infinity, Infinity, Infinity);
     var boxMax = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
     list.forEach(function (nd) { boxMin.min(nd._pos); boxMax.max(nd._pos); });
@@ -1227,6 +1264,7 @@ function basla(D) {
   }
 
   function yeniden() {
+    if (YER_NOOP) return;
     nodes.forEach(function (n) { n._from.copy(n._pos); });
     if (gorunum === "kume") {
       layoutRot += 0.72;
@@ -1277,6 +1315,7 @@ function basla(D) {
   document.getElementById("gorKume").addEventListener("click", function () { setView("kume"); });
   document.getElementById("gorGok").addEventListener("click", function () { setView("gok"); });
   document.getElementById("fitBtn").addEventListener("click", function () {
+    if (FIT_NOOP) return;
     fly = null;
     controls.enabled = true;
     fitCamera(true);
@@ -1431,6 +1470,31 @@ function basla(D) {
     visibleFrame: function () {
       var lim = viewLimits();
       return { left: lim.left, right: lim.right, top: lim.top, bottom: lim.bottom, width: lim.right - lim.left, height: lim.bottom - lim.top };
+    },
+    bufferSegments: function () {
+      var attr = edgeGeo.getAttribute("position");
+      var count = edgeGeo.drawRange.count || 0;
+      var out = [];
+      function near(x, y, z) {
+        var best = null;
+        var bd = Infinity;
+        for (var i = 0; i < nodes.length; i++) {
+          var p = nodes[i]._pos;
+          var dx = p.x - x, dy = p.y - y, dz = p.z - z;
+          var d = dx * dx + dy * dy + dz * dz;
+          if (d < bd) { bd = d; best = nodes[i].id; }
+        }
+        return best;
+      }
+      for (var v = 0; v + 1 < count; v += 2) {
+        out.push(near(attr.getX(v), attr.getY(v), attr.getZ(v)) + "|" + near(attr.getX(v + 1), attr.getY(v + 1), attr.getZ(v + 1)));
+      }
+      return out;
+    },
+    nodePositions: function () {
+      var o = {};
+      nodes.forEach(function (n) { o[n.id] = [n._pos.x, n._pos.y, n._pos.z]; });
+      return o;
     },
     zoomOnto: zoomOnto,
     orbitOpacity: orbitOpacity,

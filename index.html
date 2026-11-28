@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RegSpawn Dernek + AŞ — 3B Organizasyon Şeması</title>
-<link rel="canonical" href="https://berkehanbudak1-byte.github.io/regspawn-org-3b/">
 <meta property="og:url" content="https://berkehanbudak1-byte.github.io/regspawn-org-3b/">
 <style>
   @font-face {
@@ -35,7 +34,7 @@
   #sahne canvas { display: block; width: 100%; height: 100%; }
   #etiketler { z-index: 2; pointer-events: none; overflow: hidden; }
   #vinyet { z-index: 1; pointer-events: none; background: radial-gradient(70% 70% at 50% 46%, transparent 55%, rgba(0, 0, 0, 0.45) 100%); }
-  .et { position: absolute; left: 0; top: 0; max-width: 132px; text-align: center; font-size: 12px; font-weight: 560; letter-spacing: 0.01em; color: #f7f4ee; text-shadow: 0 1px 2px #000, 0 0 4px #000, 0 0 10px rgba(0,0,0,0.9); pointer-events: none; }
+  .et { position: absolute; left: 0; top: 0; max-width: 132px; text-align: center; font-size: 12px; line-height: 16px; font-weight: 560; letter-spacing: 0.01em; color: #f7f4ee; text-shadow: 0 1px 2px #000, 0 0 4px #000, 0 0 10px rgba(0,0,0,0.9); pointer-events: none; }
   .et.zemin { background: rgba(7, 9, 16, 0.78); border-radius: 4px; padding: 0 5px; }
   .et.pasif { opacity: 0.55; font-style: italic; }
   .et.bos { color: #d5dbe8; }
@@ -104,8 +103,9 @@
   #panel .hatlar p { margin: 8px 0 0; }
   #hata { position: absolute; z-index: 9; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 28px; background: var(--bg); }
   body.mobil #hud {
-    left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; max-height: none; padding: 10px 12px 8px;
+    left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; max-height: 45vh; overflow: auto; padding: 10px 12px 8px;
   }
+  body.mobil:has(#panel.acik) #hud { max-height: 32vh; }
   body.mobil #altbaslik { display: none; }
   body.mobil #hud h1 { font-size: 15px; margin-bottom: 6px; }
   body.mobil #sayac { margin-bottom: 6px; }
@@ -117,7 +117,7 @@
   body.mobil #gorunum button, body.mobil #arac button { padding: 4px 8px; }
   body.mobil #panel.acik {
     left: 8px; right: 8px; top: 8px; bottom: auto; width: auto;
-    max-height: calc(100% - var(--dock, 160px) - 20px);
+    max-height: 45vh; overflow: auto;
   }
 </style>
 </head>
@@ -127,7 +127,7 @@
 <div id="etiketler"></div>
 <aside id="hud">
   <h1 id="baslik">RegSpawn Dernek + AŞ</h1>
-  <div id="altbaslik">3B organizasyon şeması</div>
+  <div id="altbaslik">3B organizasyon şeması · v3.2 kadro</div>
   <div id="araclar">
     <div id="gorunum" role="tablist" aria-label="Görünüm">
       <button type="button" id="gorKume" role="tab" aria-selected="true">Küme</button>
@@ -170,6 +170,6 @@
   }
 }
 </script>
-<script type="module" src="galaxy.js" integrity="sha384-2L0g+9ViGe2vzy6nGbphGQUP/l5XELjX8bW3rHwdHojG2paHxeQiPjleigsJG9Rn" crossorigin="anonymous"></script>
+<script type="module" src="galaxy.js" integrity="sha384-wrBo90dOj24uw8wbA2R4w2LGrHPpuqBnBsyethoxuY+qTL8LNykutrTp1yRq21WG" crossorigin="anonymous"></script>
 </body>
 </html>

@@ -55,8 +55,8 @@ GitHub Pages kapalıdır. Validatör onayı, sonra birleştirme, sonra Pages. İ
 
 ## Ekran görüntüleri
 
-Gök görünümü:
+Küme görünümü:
 
-![Gök görünümü](docs/ekran-genel.png)
+![Küme görünümü](docs/ekran-genel.png)
 
 ![Düğüm paneli](docs/ekran-panel.png)

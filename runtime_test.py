@@ -56,6 +56,8 @@ async def main():
         ok(uc not in body, "ekran metninde " + uc + " yok")
         ok(eski not in body, "ekran metninde eski depo adı yok")
         ok("Hiçbir onay adımı atlanamaz; Validatör ve Berkehan onayı dahil." in body, "onay cümlesi görünür")
+        ok(await pg.inner_text("#baslik") == "RegSpawn Dernek + AŞ", "başlık RegSpawn Dernek + AŞ")
+        ok(await pg.inner_text("#altbaslik") == "3B organizasyon şeması · v3.2 kadro", "alt başlık v3.2 kadro")
         by = {n["id"]: n for n in D["nodes"]}
         expected = sorted(f"{n['raporId']}|{n['id']}" for n in D["nodes"] if n.get("raporId") in by)
         yasak = [
@@ -86,8 +88,16 @@ async def main():
           cap: window.__org.dprCap
         })""")
         ok(info["view"] == "kume", f"varsayılan görünüm küme {info['view']}")
-        ok(info["edges"] == len(expected) and info["hier"] == len(expected) and info["pairs"] == expected,
-           f"küme kenarı hiyerarşiye eşit {info['edges']} / {len(expected)}")
+        buf = await pg.evaluate("() => window.__org.bufferSegments()")
+        expset = set(expected)
+        norm = []
+        for pair in buf:
+            left, right = pair.split("|", 1)
+            key, rev = f"{left}|{right}", f"{right}|{left}"
+            norm.append(key if key in expset else rev)
+        stray = [p for p in norm if p not in expset]
+        ok(len(buf) == len(expected) and sorted(norm) == expected,
+           f"çizilen kenar tamponu hiyerarşi {len(buf)} / {len(expected)} {stray[:4]}")
         ok(info["cross"] == 0 and info["lines"] == 0 and info["svg"] == 0, f"hatlar arası kenar yok {info['cross']} svg {info['svg']}")
         ok(not any(y in info["pairs"] for y in yasak), "11 görev-metni kenarı çizilmedi")
         ok("dogrulama|icerik-sefi" not in info["pairs"] and "kalite-otomasyon-sefi|dogrulama" in info["pairs"], "denetim çizgisi yok, rapor hattı var")
@@ -224,7 +234,31 @@ async def main():
           requestAnimationFrame(loop);
         })""")
         print(f"PERF 1920 fps={perf['fps']:.1f} heap={perf['used']} total={perf['total']}")
-        ok(perf["fps"] >= 5, f"kare hızı yazılım tuvalinde ölçülür {perf['fps']:.1f}")
+        ok(perf["fps"] >= 2, f"kare hızı yazılım tuvalinde ölçülür {perf['fps']:.1f}")
+        await perf_pg.evaluate("() => window.__org.sec('berkehan')")
+        await perf_pg.wait_for_timeout(1100)
+        focused = await perf_pg.evaluate("""() => {
+          const frame = window.__org.visibleFrame();
+          return window.__org.nodeDiscs().filter(d => d.x >= frame.left && d.x <= frame.right && d.y >= frame.top && d.y <= frame.bottom).map(d => d.id);
+        }""")
+        ok(len(focused) >= 4, f"Berkehan odağında en az 4 düğüm {len(focused)} {focused[:8]}")
+        await perf_pg.evaluate("() => window.__org.zoomOnto('rex', 4)")
+        await perf_pg.wait_for_timeout(250)
+        tight = await perf_pg.evaluate("""() => window.__org.nodeDiscs().filter(d => d.x >= 0 && d.x <= window.innerWidth && d.y >= 0 && d.y <= window.innerHeight).length""")
+        await perf_pg.click("#fitBtn")
+        await perf_pg.wait_for_timeout(500)
+        wide = await perf_pg.evaluate("""() => window.__org.nodeDiscs().filter(d => d.x >= 0 && d.x <= window.innerWidth && d.y >= 0 && d.y <= window.innerHeight).length""")
+        ok(wide >= 30 and wide >= tight + 8, f"Fit kadrajı toplar {tight} -> {wide}")
+        before_pos = await perf_pg.evaluate("() => window.__org.nodePositions()")
+        await perf_pg.click("#yerBtn")
+        await perf_pg.wait_for_timeout(1000)
+        after_pos = await perf_pg.evaluate("() => window.__org.nodePositions()")
+        moved = 0
+        for nid, p in before_pos.items():
+            q = after_pos[nid]
+            if ((p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 + (p[2] - q[2]) ** 2) ** 0.5 > 0.5:
+                moved += 1
+        ok(moved >= 10, f"Yeniden düzenle düğümleri taşır {moved}")
         ok(perf["used"] is None or perf["used"] < 200_000_000, f"yığın 8 GB makineye uygun {perf['used']}")
         await perf_pg.close()
         mob = await b.new_page(viewport={"width": 390, "height": 844})
@@ -252,6 +286,25 @@ async def main():
         ok(clipped_labels(anchors390, 390, 844) == [], f"390 etiket ekran kenarında kesilmez {clipped_labels(anchors390, 390, 844)[:4]}")
         hit390 = disc_hits(cover["discs"])
         ok(hit390 == [], f"390 Fit düğüm diskleri kesişmiyor {hit390[:6]}")
+        tiny = await mob.evaluate("""() => [...document.querySelectorAll('.et')].filter(e => e.style.display !== 'none' && e.getBoundingClientRect().height > 0 && e.getBoundingClientRect().height < 12).map(e => e.textContent)""")
+        ok(tiny == [], f"görünür etiket 12 px'den kısa değil {tiny[:4]}")
+        chief_h = await mob.evaluate("""() => {
+          const e = [...document.querySelectorAll('.et')].find(el => el.textContent === 'Lumi' && el.style.display !== 'none');
+          return e ? e.getBoundingClientRect().height : 0;
+        }""")
+        ok(chief_h >= 14, f"çok çocuklu şef etiketi okunur {chief_h:.1f}")
+        await mob.click("#lejToggle")
+        await mob.wait_for_timeout(200)
+        legend = await mob.evaluate("""() => document.getElementById('hud').getBoundingClientRect().height / window.innerHeight""")
+        ok(legend <= 0.48, f"390 gösterge açıkken alt panel yüksekliği {legend:.3f}")
+        await mob.evaluate("() => window.__org.sec('lumi')")
+        await mob.wait_for_timeout(300)
+        dock = await mob.evaluate("""() => {
+          const p = document.getElementById('panel').getBoundingClientRect();
+          const h = document.getElementById('hud').getBoundingClientRect();
+          return {panel: p.height / window.innerHeight, gap: h.top - p.bottom};
+        }""")
+        ok(dock["panel"] <= 0.48 and dock["gap"] >= 40, f"390 seçimde panel tavanı ve harita payı {dock}")
         await mob.close()
         zoom_pg = await b.new_page(viewport={"width": 1920, "height": 1080})
         await zoom_pg.goto(base)

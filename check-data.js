@@ -84,6 +84,8 @@ const sabit = html.match(/>\s*(42|34)\s*<|"(42|34)"|\b(42|34)\s+bot\b|toplam\s*[
 ok(!sabit, "index.html içinde sabit yazılmış 42/34 ya da toplam sayısı yok" + (sabit ? " -> " + sabit.join(" | ") : ""));
 ok(/integrity="sha384-[A-Za-z0-9+/=]+"/.test(html) && /crossorigin="anonymous"/.test(html), "yerel betikte SRI ve crossorigin var");
 ok(!/unpkg|jsdelivr|cdn\./i.test(html), "CDN yok");
+const tagBlob = (html.match(/<(?:script|link)\b[^>]*>[\s\S]*?<\/(?:script|link)>|<(?:script|link)\b[^>]*\/?>/gi) || []).join("\n");
+ok(!/https:\/\//i.test(tagBlob), "importmap, script ve link içinde https yok");
 ok(/src="galaxy\.js"/.test(html), "çizim yerel galaxy.js");
 ok(!/\/workspace|file:\/\/|C:\\/.test(html), "index.html içinde mutlak yol yok");
 ok(/fetch\("data\.json"/.test(fs.readFileSync("galaxy.js", "utf8")), "veri göreli yoldan (data.json) okunuyor");
@@ -109,11 +111,19 @@ ok(sumFail === 0 && sums.length > 5, "vendor sha384 doğrulandı (" + sums.lengt
 const gal = crypto.createHash("sha384").update(fs.readFileSync("galaxy.js")).digest("base64");
 ok(html.includes("sha384-" + gal), "galaxy.js SRI dosyayla aynı");
 
-function rasterVar(dir) {
-  if (!fs.existsSync(dir)) return [];
-  return fs.readdirSync(dir).filter((f) => /\.(webp|png|jpe?g|gif)$/i.test(f));
+function rasterWalk(dir, out) {
+  for (const name of fs.readdirSync(dir)) {
+    if (name === ".git" || name === "node_modules") continue;
+    const p = path.join(dir, name);
+    if (fs.statSync(p).isDirectory()) rasterWalk(p, out);
+    else if (/\.(webp|png|jpe?g|gif)$/i.test(name)) out.push(p.split(path.sep).join("/"));
+  }
 }
-ok(rasterVar("assets/icons").length === 0, "assets/icons altında raster yok");
+const rasters = [];
+rasterWalk(".", rasters);
+const izinliRaster = new Set(["docs/ekran-genel.png", "docs/ekran-panel.png"]);
+const yasakRaster = rasters.filter((f) => !izinliRaster.has(f.replace(/^\.\//, "")));
+ok(yasakRaster.length === 0, "depoda belgelenmiş iki ekran görüntüsü dışında raster yok" + (yasakRaster.length ? " -> " + yasakRaster.join(", ") : ""));
 ok(!/webp|image\/png|\.png|\.jpe?g/i.test(fs.readFileSync("icons.js", "utf8")), "ikon üreteci raster istemiyor");
 
 const galSrc = fs.readFileSync("galaxy.js", "utf8");
