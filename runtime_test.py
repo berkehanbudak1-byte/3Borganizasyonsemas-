@@ -298,13 +298,28 @@ async def main():
         legend = await mob.evaluate("""() => document.getElementById('hud').getBoundingClientRect().height / window.innerHeight""")
         ok(legend <= 0.48, f"390 gösterge açıkken alt panel yüksekliği {legend:.3f}")
         await mob.evaluate("() => window.__org.sec('lumi')")
-        await mob.wait_for_timeout(300)
+        await mob.wait_for_timeout(450)
         dock = await mob.evaluate("""() => {
           const p = document.getElementById('panel').getBoundingClientRect();
           const h = document.getElementById('hud').getBoundingClientRect();
-          return {panel: p.height / window.innerHeight, gap: h.top - p.bottom};
+          const vh = window.innerHeight;
+          const els = [document.getElementById('hud'), document.getElementById('panel')];
+          const x = Math.floor(window.innerWidth / 2);
+          let free = 0;
+          for (let y = 0; y < vh; y++) {
+            let blocked = false;
+            for (const el of els) {
+              if (el.id === 'panel' && !el.classList.contains('acik')) continue;
+              const r = el.getBoundingClientRect();
+              if (r.width < 2 || r.height < 2) continue;
+              if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) { blocked = true; break; }
+            }
+            if (!blocked) free++;
+          }
+          return {panel: p.height / vh, gap: h.top - p.bottom, free, ratio: free / vh};
         }""")
         ok(dock["panel"] <= 0.48 and dock["gap"] >= 40, f"390 seçimde panel tavanı ve harita payı {dock}")
+        ok(dock["ratio"] >= 0.40, f"390 seçimde harita yüksekliği görünür alanın en az %40'ı {dock['ratio']:.3f}")
         await mob.close()
         zoom_pg = await b.new_page(viewport={"width": 1920, "height": 1080})
         await zoom_pg.goto(base)

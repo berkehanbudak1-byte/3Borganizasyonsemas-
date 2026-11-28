@@ -14,6 +14,7 @@ var COVER_PANEL = false;
 var EXTRA_SEG = false;
 var FIT_NOOP = false;
 var YER_NOOP = false;
+var HUD_COLLAPSE = true;
 var DPR_CAP = 2;
 var TRAIL_FADE = [0.42, 0.28, 0.16, 0.07, 0.02];
 
@@ -877,6 +878,12 @@ function basla(D) {
       if (o.ik) o.ik.classList.toggle("sec", o.n.id === secili);
     });
   }
+  function syncHud() {
+    var dar = !!(HUD_COLLAPSE && mobil && panel.classList.contains("acik"));
+    document.body.classList.toggle("hud-dar", dar);
+    var hud = document.getElementById("hud");
+    document.documentElement.style.setProperty("--dock", hud.getBoundingClientRect().height + "px");
+  }
   function sec(id) {
     secili = id;
     paint();
@@ -884,10 +891,12 @@ function basla(D) {
     if (!id) {
       panel.classList.remove("acik");
       panel.innerHTML = "";
+      syncHud();
       syncRings();
       return;
     }
     fillPanel(id);
+    syncHud();
     syncRings();
     focus(id);
   }
@@ -1292,8 +1301,7 @@ function basla(D) {
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
-    var hud = document.getElementById("hud");
-    document.documentElement.style.setProperty("--dock", hud.getBoundingClientRect().height + "px");
+    syncHud();
     fitCamera(false);
   }
   window.addEventListener("resize", resize);

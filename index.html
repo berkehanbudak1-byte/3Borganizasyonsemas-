@@ -104,8 +104,17 @@
   #hata { position: absolute; z-index: 9; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 28px; background: var(--bg); }
   body.mobil #hud {
     left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; max-height: 45vh; overflow: auto; padding: 10px 12px 8px;
+    transition: max-height 0.22s ease, padding 0.22s ease;
   }
-  body.mobil:has(#panel.acik) #hud { max-height: 32vh; }
+  body.mobil.hud-dar #hud {
+    max-height: 44px; padding: 8px 12px; overflow: hidden;
+  }
+  body.mobil.hud-dar #araclar,
+  body.mobil.hud-dar #sayac,
+  body.mobil.hud-dar #lejToggle,
+  body.mobil.hud-dar #lej,
+  body.mobil.hud-dar #onay { display: none; }
+  body.mobil.hud-dar #hud h1 { margin: 0; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   body.mobil #altbaslik { display: none; }
   body.mobil #hud h1 { font-size: 15px; margin-bottom: 6px; }
   body.mobil #sayac { margin-bottom: 6px; }
@@ -170,6 +179,6 @@
   }
 }
 </script>
-<script type="module" src="galaxy.js" integrity="sha384-wrBo90dOj24uw8wbA2R4w2LGrHPpuqBnBsyethoxuY+qTL8LNykutrTp1yRq21WG" crossorigin="anonymous"></script>
+<script type="module" src="galaxy.js" integrity="sha384-Y+54tfV2jcLvBGt6Hk0WJok0HAV1LgpFvlaPN5wpcZEFS5pHgsK+6bGGEckoaF6M" crossorigin="anonymous"></script>
 </body>
 </html>
