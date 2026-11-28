@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Çalışma anı testi. playwright + chromium gerekir; klasörü kendisi sunar.
-Sayaçlar data.json'dan gelir. Kenar çizilmez. Üç kod ikonu yerinde, diğerlerinde yok."""
+Sayaçlar data.json'dan gelir. Kümede kenar sayısı hiyerarşiye eşittir.
+Hatlar arası kenar çizilmez. Üç kod ikonu yerinde, diğerlerinde yok."""
 import asyncio, copy, functools, http.server, json, os, sys, threading
 from playwright.async_api import async_playwright
 
@@ -40,7 +41,7 @@ async def main():
     uc = "3" + "D"
     eski = "regspawn-org-" + "3d"
     async with async_playwright() as p:
-        b = await p.chromium.launch(args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--no-sandbox", "--disable-dev-shm-usage"])
+        b = await p.chromium.launch(args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--no-sandbox", "--disable-dev-shm-usage", "--enable-precise-memory-info"])
         pg = await b.new_page(viewport={"width": 1400, "height": 800})
         logs = []
         pg.on("console", lambda m: logs.append((m.type, m.text)) if m.type in ("error", "warning") else None)
@@ -55,22 +56,137 @@ async def main():
         ok(uc not in body, "ekran metninde " + uc + " yok")
         ok(eski not in body, "ekran metninde eski depo adı yok")
         ok("Hiçbir onay adımı atlanamaz; Validatör ve Berkehan onayı dahil." in body, "onay cümlesi görünür")
+        by = {n["id"]: n for n in D["nodes"]}
+        expected = sorted(f"{n['raporId']}|{n['id']}" for n in D["nodes"] if n.get("raporId") in by)
+        yasak = [
+            "lingxi-s-engineer-bot|icerik-sefi",
+            "icerik-sefi|gelir-fikirleri-kesif-masasi",
+            "gelir-fikirleri-kesif-masasi|planlama",
+            "regspawn-sefi|lingxi-s-engineer-bot",
+            "newsmatrix|distro-bot-distribution-desk",
+            "distro-bot-distribution-desk|regspawn-sefi",
+            "hayvanicgudu-sefi|director",
+            "hayvanicgudu-sefi|lumi",
+            "e-posta|regspawn-sefi",
+            "basvurular|regspawn-sefi",
+            "lingxi-s-engineer-bot|kisisel",
+        ]
         info = await pg.evaluate("""() => ({
+          view: window.__org.view,
           lines: window.__org.relationshipLines,
           edges: window.__org.edgesDrawn,
+          cross: window.__org.crossLineEdges,
+          hier: window.__org.hierarchyEdges,
+          pairs: window.__org.drawnPairs.slice().sort(),
           svg: document.querySelectorAll('svg line').length,
           icons: [...document.querySelectorAll('.ikon')].map(e => e.dataset.icon).sort(),
-          stars: window.__org.starCount
+          stars: window.__org.starCount,
+          passes: window.__org.renderPasses,
+          dpr: window.__org.pixelRatio,
+          cap: window.__org.dprCap
         })""")
-        ok(info["lines"] == 0 and info["edges"] == 0 and info["svg"] == 0, f"ilişki çizgisi yok {info}")
+        ok(info["view"] == "kume", f"varsayılan görünüm küme {info['view']}")
+        ok(info["edges"] == len(expected) and info["hier"] == len(expected) and info["pairs"] == expected,
+           f"küme kenarı hiyerarşiye eşit {info['edges']} / {len(expected)}")
+        ok(info["cross"] == 0 and info["lines"] == 0 and info["svg"] == 0, f"hatlar arası kenar yok {info['cross']} svg {info['svg']}")
+        ok(not any(y in info["pairs"] for y in yasak), "11 görev-metni kenarı çizilmedi")
+        ok("dogrulama|icerik-sefi" not in info["pairs"] and "kalite-otomasyon-sefi|dogrulama" in info["pairs"], "denetim çizgisi yok, rapor hattı var")
+        ok("gece-nobeti|lumi" not in info["pairs"] and "rex|gece-nobeti" in info["pairs"], "bilgi çizgisi yok, rapor hattı var")
         ok(info["icons"] == ["gece-nobeti", "not-ve-iletisim", "operasyon"], f"üç ikon {info['icons']}")
         ok(info["stars"] <= 3000, f"yıldız alanı sınırda {info['stars']}")
+        ok(info["passes"] == 1 and info["dpr"] <= info["cap"] == 2, f"tek geçiş, dpr tavanı {info}")
         await pg.evaluate("() => window.__org.sec('gece-nobeti')")
         await pg.wait_for_selector("#panel.acik .panel-ikon svg")
         ok(await pg.evaluate("() => document.querySelector('#panel .panel-ikon').dataset.icon === 'gece-nobeti'"), "Gece Nöbeti paneli ikonlu")
         await pg.evaluate("() => window.__org.sec('lumi')")
-        await pg.wait_for_selector("#panel.acik h2")
+        await pg.wait_for_selector("#panel.acik [data-alan='durum']")
+        fields = await pg.evaluate("""() => Object.fromEntries([...document.querySelectorAll('#panel [data-alan]')].map(e => [e.dataset.alan, (e.innerText || '').trim()]))""")
+        ok(fields.get("rol") == "GM (operasyonel)", f"rol dolu {fields.get('rol')}")
+        ok(fields.get("kume") == "Lumi", f"küme dolu {fields.get('kume')}")
+        ok(fields.get("ustu") == "Berkehan", f"üstü dolu {fields.get('ustu')}")
+        ok("İçerik Şefi" in (fields.get("alt") or "") and "Planlama" in (fields.get("alt") or ""), f"altındakiler dolu {fields.get('alt')}")
+        ok(fields.get("durum") == "Aktif", f"durum dolu {fields.get('durum')}")
         ok(await pg.evaluate("() => !document.querySelector('#panel .panel-ikon')"), "ikonu olmayan düğümde ikon yok")
+        ok(await pg.evaluate("() => [...document.querySelectorAll('#panel dt')].some(d => d.textContent === 'Hatlar arası raporlama')"), "hatlar arası panelde metin")
+        before_e = info["edges"]
+        await pg.click("#panel .katla")
+        mid = await pg.evaluate("""() => ({
+          e: window.__org.edgesDrawn,
+          h: window.__org.hiddenCount(),
+          k: window.__org.visibleChildCount('lumi'),
+          cross: window.__org.crossLineEdges,
+          btn: document.querySelector('#panel .katla').textContent
+        })""")
+        ok(mid["h"] > 10 and mid["k"] == 0 and mid["e"] < before_e and mid["e"] > 0 and mid["cross"] == 0 and mid["btn"] == "Kümeyi aç",
+           f"küme katlandı {mid}")
+        await pg.click("#panel .katla")
+        opened = await pg.evaluate("""() => ({
+          e: window.__org.edgesDrawn,
+          h: window.__org.hiddenCount(),
+          k: window.__org.visibleChildCount('lumi'),
+          btn: document.querySelector('#panel .katla').textContent
+        })""")
+        ok(opened["e"] == before_e and opened["h"] == 0 and opened["k"] == 7 and opened["btn"] == "Kümeyi katla",
+           f"küme açıldı {opened}")
+        far = await pg.evaluate("() => window.__org.glowScreenRadius()")
+        await pg.evaluate("() => window.__org.zoomOnto('berkehan', 2.2)")
+        await pg.wait_for_timeout(80)
+        near = await pg.evaluate("() => window.__org.glowScreenRadius()")
+        ok(4 <= near <= 16 and abs(near - far) < 0.6, f"yakın parıltı sınırlı ve sabit uzak {far:.2f} yakın {near:.2f}")
+        await pg.evaluate("() => window.__org.sec('tinkabot')")
+        await pg.wait_for_selector("#panel [data-alan='durum']")
+        ok(await pg.inner_text("#panel [data-alan='durum']") == "Pasif", "pasif durum")
+        await pg.evaluate("() => window.__org.sec('qc-botu')")
+        await pg.wait_for_selector("#panel [data-alan='durum']")
+        ok((await pg.inner_text("#panel [data-alan='durum']")).strip() == "Boş koltuk", "boş koltuk durumu")
+        await pg.evaluate("() => window.__org.setView('gok')")
+        gok = await pg.evaluate("""() => ({
+          view: window.__org.view,
+          edges: window.__org.edgesDrawn,
+          cross: window.__org.crossLineEdges,
+          lines: window.__org.relationshipLines,
+          orbit: window.__org.orbitOpacity,
+          trail: window.__org.trailFade
+        })""")
+        ok(gok["view"] == "gok" and gok["edges"] == 0 and gok["cross"] == 0 and gok["lines"] == 0, f"gökte ilişki çizgisi yok {gok}")
+        ok(gok["orbit"] and max(gok["orbit"]) <= 0.08 and min(gok["orbit"]) < max(gok["orbit"]), f"yörünge izi soluk {gok['orbit']}")
+        trail = gok["trail"]
+        ok(trail == sorted(trail, reverse=True) and trail[-1] <= 0.05 and trail[0] > trail[-1], f"iz solması {trail}")
+        perf_pg = await b.new_page(viewport={"width": 1920, "height": 1080})
+        await perf_pg.goto(base)
+        await perf_pg.wait_for_selector("body[data-hazir='1']", timeout=30000)
+        await perf_pg.wait_for_timeout(400)
+        perf = await perf_pg.evaluate("""() => new Promise(res => {
+          const t0 = performance.now();
+          let frames = 0;
+          function loop(now) {
+            frames++;
+            if (now - t0 >= 2000) {
+              const mem = performance.memory || null;
+              res({
+                fps: frames / ((performance.now() - t0) / 1000),
+                used: mem && mem.usedJSHeapSize,
+                total: mem && mem.totalJSHeapSize
+              });
+            } else requestAnimationFrame(loop);
+          }
+          requestAnimationFrame(loop);
+        })""")
+        print(f"PERF 1920 fps={perf['fps']:.1f} heap={perf['used']} total={perf['total']}")
+        ok(perf["fps"] >= 5, f"kare hızı yazılım tuvalinde ölçülür {perf['fps']:.1f}")
+        ok(perf["used"] is None or perf["used"] < 200_000_000, f"yığın 8 GB makineye uygun {perf['used']}")
+        await perf_pg.close()
+        mob = await b.new_page(viewport={"width": 390, "height": 844})
+        await mob.goto(base)
+        await mob.wait_for_selector("body[data-hazir='1']", timeout=30000)
+        mok = await mob.evaluate("""() => ({
+          mobil: document.body.classList.contains('mobil'),
+          view: window.__org.view,
+          edges: window.__org.edgesDrawn,
+          cross: window.__org.crossLineEdges
+        })""")
+        ok(mok["mobil"] and mok["view"] == "kume" and mok["edges"] == len(expected) and mok["cross"] == 0, f"390 küme {mok}")
+        await mob.close()
         await pg.close()
 
         D2 = copy.deepcopy(D)

@@ -35,7 +35,8 @@
   #sahne canvas { display: block; width: 100%; height: 100%; }
   #etiketler { z-index: 2; pointer-events: none; overflow: hidden; }
   #vinyet { z-index: 1; pointer-events: none; background: radial-gradient(70% 70% at 50% 46%, transparent 55%, rgba(0, 0, 0, 0.45) 100%); }
-  .et { position: absolute; left: 0; top: 0; max-width: 128px; text-align: center; font-size: 12px; font-weight: 560; letter-spacing: 0.01em; color: #f7f4ee; text-shadow: 0 1px 2px #000, 0 0 8px #000; pointer-events: none; }
+  .et { position: absolute; left: 0; top: 0; max-width: 132px; text-align: center; font-size: 12px; font-weight: 560; letter-spacing: 0.01em; color: #f7f4ee; text-shadow: 0 1px 2px #000, 0 0 4px #000, 0 0 10px rgba(0,0,0,0.9); pointer-events: none; }
+  .et.zemin { background: rgba(7, 9, 16, 0.78); border-radius: 4px; padding: 0 5px; }
   .et.pasif { opacity: 0.55; font-style: italic; }
   .et.bos { color: #d5dbe8; }
   .et.sec, .et.uzer { color: #fff; font-weight: 700; }
@@ -67,6 +68,24 @@
     display: none; margin: 0 0 8px; background: transparent; color: var(--yazi);
     border: 1px solid var(--kenar); border-radius: 999px; padding: 4px 10px; font: inherit; cursor: pointer;
   }
+  #araclar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 10px; }
+  #gorunum { display: inline-flex; border: 1px solid var(--kenar); border-radius: 999px; overflow: hidden; }
+  #gorunum button, #arac button, #panel .katla {
+    background: transparent; color: var(--soluk); border: 0; padding: 4px 11px;
+    font: inherit; font-size: 12px; cursor: pointer;
+  }
+  #gorunum button[aria-selected="true"] { background: rgba(228, 194, 122, 0.18); color: var(--altin); }
+  #arac { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+  #arac button, #panel .katla {
+    border: 1px solid var(--kenar); border-radius: 999px; color: var(--yazi);
+  }
+  #arac button:hover, #gorunum button:hover, #panel .katla:hover { background: rgba(228, 194, 122, 0.12); }
+  #panel .katla { margin-top: 14px; color: var(--altin); }
+  .cizgi { width: 18px; height: 0; border-top: 1.5px solid rgba(228, 194, 122, 0.75); flex: none; }
+  .halka.kesik { border-style: dashed; }
+  #lejKume .not, #lejGok .not { color: var(--soluk); font-size: 12px; margin: 6px 0 0; }
+  #panel .altlar { margin: 4px 0 0; padding-left: 18px; }
+  #panel .altlar li { margin: 2px 0; }
   #panel {
     position: absolute; z-index: 5; top: 16px; right: 16px; bottom: 16px; width: min(380px, calc(100% - 360px));
     display: none; overflow: auto; padding: 18px 18px 20px; border-radius: 16px;
@@ -94,6 +113,8 @@
   body.mobil #sayac div { padding: 4px 2px; }
   body.mobil #onay { margin-top: 8px; padding-top: 8px; font-size: 12px; }
   body.mobil #lejToggle { display: inline-block; margin-bottom: 0; }
+  body.mobil #araclar { margin-bottom: 6px; }
+  body.mobil #gorunum button, body.mobil #arac button { padding: 4px 8px; }
   body.mobil #panel.acik {
     left: 8px; right: 8px; top: 8px; bottom: auto; width: auto;
     max-height: calc(100% - var(--dock, 160px) - 20px);
@@ -107,6 +128,16 @@
 <aside id="hud">
   <h1 id="baslik">RegSpawn Dernek + AŞ</h1>
   <div id="altbaslik">3B organizasyon şeması</div>
+  <div id="araclar">
+    <div id="gorunum" role="tablist" aria-label="Görünüm">
+      <button type="button" id="gorKume" role="tab" aria-selected="true">Küme</button>
+      <button type="button" id="gorGok" role="tab" aria-selected="false">Gök</button>
+    </div>
+    <div id="arac">
+      <button type="button" id="fitBtn">Fit</button>
+      <button type="button" id="yerBtn">Yeniden düzenle</button>
+    </div>
+  </div>
   <div id="sayac" aria-label="Bot sayıları"></div>
   <button id="lejToggle" type="button" aria-expanded="false" aria-controls="lej">Gösterge</button>
   <div id="lej">
@@ -115,9 +146,16 @@
     <div class="lej"><span class="nokta" style="background:#e4c27a"></span><span>Gezegen — şef ve koltuk</span></div>
     <div class="lej"><span class="nokta" style="background:#8eb4e8"></span><span>Uydu — bot</span></div>
     <div class="lej"><span class="nokta" style="background:#5c5344"></span><span>Soluk — pasif bot</span></div>
-    <div class="lej"><span class="halka"></span><span>Hayalet halka — boş koltuk</span></div>
-    <h2>İki düzen</h2>
-    <div id="lejKatman"></div>
+    <div class="lej"><span class="halka kesik"></span><span>Kesik halka — boş koltuk</span></div>
+    <div id="lejKume">
+      <h2>Küme</h2>
+      <div class="lej"><span class="cizgi"></span><span>İnce çizgi — rapor hattı</span></div>
+      <p class="not">Çizgi ve halka katmana uyar: Dernek altın, AŞ mavi, dışı gri. Hatlar arası raporlama yalnızca ayrıntı panelinde.</p>
+    </div>
+    <div id="lejGok" hidden>
+      <h2>İki düzen</h2>
+      <div id="lejKatman"></div>
+    </div>
     <p id="uyari"></p>
   </div>
   <p id="onay">Hiçbir onay adımı atlanamaz; Validatör ve Berkehan onayı dahil.</p>
@@ -132,6 +170,6 @@
   }
 }
 </script>
-<script type="module" src="galaxy.js" integrity="sha384-nVehFbKQpPECKnEg8KlogEygMouU4opjzvbWcZzlyA5C97wACtz3tKhto9pLZb+8" crossorigin="anonymous"></script>
+<script type="module" src="galaxy.js" integrity="sha384-AF6C8xLaPFPp3ttfoQddgne2Mzjuu2oo33wo/dKsAzB1OivyF4vzwtlFX8hbT38R" crossorigin="anonymous"></script>
 </body>
 </html>

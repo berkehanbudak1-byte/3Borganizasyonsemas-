@@ -41,7 +41,18 @@ const yasak = new Set([
   "lingxi-s-engineer-bot|kisisel",
 ]);
 ok(!D.links.some((l) => yasak.has(l.kaynak + "|" + l.hedef)), "görev metninden çıkarılan 11 kenar yok");
-ok(Array.isArray(D.hatlarArasi) && D.hatlarArasi.length >= 9, "hatlar arası raporlama metin olarak duruyor");
+ok(Array.isArray(D.hatlarArasi) && D.hatlarArasi.length === 9, "hatlar arası 9 metin kaydı, kenar değil");
+const byId = Object.fromEntries(D.nodes.map((n) => [n.id, n]));
+const hiy = D.nodes.filter((n) => n.raporId && byId[n.raporId]);
+const yetki = D.links.filter((l) => l.tip === "dikey" && (l.iliskiler || []).some((i) => i.tur === "yetki"));
+const hset = new Set(hiy.map((n) => n.raporId + "|" + n.id));
+ok(hiy.length === 53 && hiy.length === yetki.length, "hiyerarşi 53 rapor hattı (" + hiy.length + ")");
+ok(yetki.every((l) => hset.has(l.kaynak + "|" + l.hedef)), "her yetki kenarı bir rapor hattı");
+const yatay = D.links.filter((l) => l.tip === "yatay");
+ok(yatay.length === 7 && yatay.every((l) => !hset.has(l.kaynak + "|" + l.hedef)), "7 yatay iletişim kenarı hiyerarşi değil");
+const denetim = D.links.filter((l) => (l.iliskiler || []).some((i) => i.tur === "denetim"));
+const yalnizDenetim = denetim.filter((l) => !(l.iliskiler || []).some((i) => i.tur === "yetki"));
+ok(denetim.length === 50 && yalnizDenetim.length > 0 && yalnizDenetim.every((l) => !hset.has(l.kaynak + "|" + l.hedef)), "yalnız denetim olan kenarlar rapor hattı değil (" + yalnizDenetim.length + ")");
 
 const ikonlar = D.nodes.filter((n) => n.icon);
 ok(ikonlar.length === 3, "tam üç düğümde ikon var");
@@ -77,7 +88,7 @@ ok(/src="galaxy\.js"/.test(html), "çizim yerel galaxy.js");
 ok(!/\/workspace|file:\/\/|C:\\/.test(html), "index.html içinde mutlak yol yok");
 ok(/fetch\("data\.json"/.test(fs.readFileSync("galaxy.js", "utf8")), "veri göreli yoldan (data.json) okunuyor");
 
-const uiDosya = ["index.html", "galaxy.js", "icons.js", "README.md"];
+const uiDosya = ["index.html", "galaxy.js", "cluster.js", "icons.js", "README.md"];
 const ucD = "3" + "D";
 const eski = "regspawn-org-" + "3d";
 for (const f of uiDosya) {
@@ -105,7 +116,28 @@ function rasterVar(dir) {
 ok(rasterVar("assets/icons").length === 0, "assets/icons altında raster yok");
 ok(!/webp|image\/png|\.png|\.jpe?g/i.test(fs.readFileSync("icons.js", "utf8")), "ikon üreteci raster istemiyor");
 
-const dosyalar = ["index.html", "galaxy.js", "icons.js", "data.json", "structure.json", "build-data.js", "check-data.js", "runtime_test.py", "README.md"].filter((f) => fs.existsSync(f));
+const galSrc = fs.readFileSync("galaxy.js", "utf8");
+const kumeSrc = fs.readFileSync("cluster.js", "utf8");
+ok(!/UnrealBloomPass|EffectComposer|composer\.render/.test(galSrc + kumeSrc), "bloom çoklu geçişi yok, tek çizim");
+ok(/renderer\.render\(scene, camera\)/.test(galSrc), "sahne tek renderer.render ile çiziliyor");
+const gm = galSrc.match(/var GLOW_MAX_PX = (\d+(?:\.\d+)?)/);
+ok(gm && Number(gm[1]) <= 32 && Number(gm[1]) >= 6, "GLOW_MAX_PX sınırlı (" + (gm && gm[1]) + ")");
+ok(/sizeAttenuation:\s*false/.test(galSrc), "parıltı ekran pikselinde sabit");
+ok(/var gorunum = "kume"/.test(galSrc), "varsayılan görünüm küme");
+ok(/var DPR_CAP = 2/.test(galSrc) && /Math\.min\(window\.devicePixelRatio \|\| 1, DPR_CAP\)/.test(galSrc), "piksel oranı tavanı 2");
+ok(html.includes(">Fit<") && html.includes("Yeniden düzenle"), "Fit ve Yeniden düzenle düğmeleri");
+ok(/id="gorKume"[\s\S]*aria-selected="true"/.test(html), "Küme görünümü seçili başlar");
+["rol", "kume", "ustu", "alt", "durum"].forEach((a) => {
+  ok(galSrc.includes('data-alan="' + a + '"'), "panel alanı " + a);
+});
+ok(/raporId/.test(kumeSrc) && /hierarchyPairs/.test(kumeSrc), "küme hiyerarşisi rapor hattından");
+ok(!/tip === "yatay"|tur === "denetim"/.test(galSrc + kumeSrc), "çizim kodu yatay ve denetim kenarı kurmuyor");
+ok(/hierPairs\.forEach/.test(galSrc), "kenar döngüsü hiyerarşi listesi");
+const tm = galSrc.match(/var TRAIL_FADE = \[([^\]]+)\]/);
+const fade = tm ? tm[1].split(",").map((s) => parseFloat(s)) : [];
+ok(fade.length >= 4 && fade.every((n, i) => i === 0 || n < fade[i - 1]) && fade[fade.length - 1] <= 0.05, "gök yörünge izi sola doğru soluyor");
+
+const dosyalar = ["index.html", "galaxy.js", "cluster.js", "icons.js", "data.json", "structure.json", "build-data.js", "check-data.js", "runtime_test.py", "README.md"].filter((f) => fs.existsSync(f));
 const kalip = {
   "UUID": /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i,
   "8 karakterlik kimlik": /(?<![#\w])(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{8}\b/i,
