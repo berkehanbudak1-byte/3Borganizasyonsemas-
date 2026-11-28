@@ -84,17 +84,22 @@ export function layoutClusters(nodes, byId, kids, rot, collapsed) {
     var maxC = Math.max.apply(null, radii);
     var weights = radii.map(function (r) { return r * 2 + GAP; });
     var totalW = weights.reduce(function (a, b) { return a + b; }, 0);
-    var ring = Math.max(self + maxC + GAP * 0.8, totalW / (2 * Math.PI));
+    var leafKids = ch.every(function (c) { return !(kids[c.id] && kids[c.id].length); });
+    var parentGap = leafKids ? (ch.length >= 5 ? 12.5 : 9) : 6.2;
+    var chordWant = leafKids ? (ch.length >= 5 ? 11.5 : 8.2) : 6.2;
+    var ring = Math.max(self + maxC + GAP * 0.8, totalW / (2 * Math.PI), parentGap);
     var iter;
-    for (iter = 0; iter < 12; iter++) {
+    for (iter = 0; iter < 16; iter++) {
       var tight = false;
       for (var k = 0; k < ch.length; k++) {
         var arc = (weights[k] / totalW) * Math.PI * 2;
         var half = Math.min(Math.PI / 2 - 0.02, arc / 2);
-        if (ring * Math.sin(half) < radii[k] + GAP * 0.22) tight = true;
+        if (ring * Math.sin(Math.max(0.12, half)) < radii[k] + GAP * 0.35) tight = true;
+        var chord = 2 * ring * Math.sin(Math.max(0.12, half));
+        if (chord < chordWant) tight = true;
       }
       if (!tight) break;
-      ring *= 1.08;
+      ring *= 1.1;
     }
     return { self: self, ring: ring, sub: ring + maxC, ch: ch, cms: cms, weights: weights, totalW: totalW };
   }

@@ -155,7 +155,24 @@ async def main():
         perf_pg = await b.new_page(viewport={"width": 1920, "height": 1080})
         await perf_pg.goto(base)
         await perf_pg.wait_for_selector("body[data-hazir='1']", timeout=30000)
-        await perf_pg.wait_for_timeout(400)
+        await perf_pg.click("#fitBtn")
+        await perf_pg.wait_for_timeout(500)
+        overlap = await perf_pg.evaluate("""() => {
+          const els = [...document.querySelectorAll('.et')].filter(e => e.style.display !== 'none' && e.getClientRects().length);
+          const boxes = els.map(e => {
+            const r = e.getBoundingClientRect();
+            return {t: e.textContent, x: r.left, y: r.top, r: r.right, b: r.bottom};
+          });
+          const bad = [];
+          for (let i = 0; i < boxes.length; i++) {
+            for (let j = i + 1; j < boxes.length; j++) {
+              const a = boxes[i], c = boxes[j];
+              if (a.x < c.r && a.r > c.x && a.y < c.b && a.b > c.y) bad.push(a.t + " | " + c.t);
+            }
+          }
+          return {n: boxes.length, bad: bad};
+        }""")
+        ok(overlap["n"] >= 12 and overlap["bad"] == [], f"1920 Fit etiketleri çakışmıyor n={overlap['n']} {overlap['bad'][:6]}")
         perf = await perf_pg.evaluate("""() => new Promise(res => {
           const t0 = performance.now();
           let frames = 0;

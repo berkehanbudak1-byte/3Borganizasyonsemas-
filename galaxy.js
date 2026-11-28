@@ -94,6 +94,7 @@ function basla(D) {
   var hover = null;
   var fly = null;
   var allowFit = true;
+  var fitDist = 220;
   var drawnPairs = [];
   var edgesDrawn = 0;
   var crossLineEdges = 0;
@@ -854,12 +855,13 @@ function basla(D) {
         o.ik.style.transform = "translate(" + (p.x - px / 2).toFixed(1) + "px," + (p.y - px / 2).toFixed(1) + "px)";
         iconBoxes.push({ x: p.x - px / 2, y: p.y - px / 2, w: px, h: px });
       }
-      var yakin = bodyPx(o.n) >= 10;
-      var dar = mobil && gorunum === "kume" && !yakin && o.n.id !== secili && o.n.id !== hover && !o.n.icon
-        && o.n.id !== "berkehan" && o.n.raporId !== "berkehan";
-      var uyduGizle = o.n._kind === "uydu" && !o.n.icon && o.n.id !== secili && o.n.id !== hover && !yakin
-        && ((gorunum === "gok" && !gokZoom) || (gorunum === "kume" && mobil));
-      if (dar || uyduGizle) { o.e.style.display = "none"; return; }
+      var yakin = zoom < fitDist * 0.72 || bodyPx(o.n) >= 12;
+      var onemli = o.n.id === secili || o.n.id === hover;
+      var tepe = o.n.id === "berkehan" || o.n.raporId === "berkehan" || o.n.icon;
+      var dar = mobil && gorunum === "kume" && !yakin && !onemli && !tepe;
+      var botGizle = gorunum === "kume" && o.n._kind === "uydu" && !o.n.icon && !yakin && !onemli;
+      var gokGizle = gorunum === "gok" && o.n._kind === "uydu" && !o.n.icon && !onemli && !gokZoom && !yakin;
+      if (dar || botGizle || gokGizle) { o.e.style.display = "none"; return; }
       o.e.style.display = "";
       var chief = o.n._kind === "gezegen" && kids[o.n.id] && kids[o.n.id].length;
       var pri = (o.n.id === secili || o.n.id === hover) ? 200
@@ -902,28 +904,52 @@ function basla(D) {
       }
       return true;
     }
+    var pad = 5;
+    function hits(x, yy, w, h) {
+      for (var b = 0; b < boxes.length; b++) {
+        var box = boxes[b];
+        if (x < box.x + box.w + pad && x + w + pad > box.x && yy < box.y + box.h + pad && yy + h + pad > box.y) return true;
+      }
+      return false;
+    }
     pending.forEach(function (item) {
       var o = item.o;
-      var w = o._mw || (o._mw = o.e.offsetWidth || 72);
-      var h = o._mh || (o._mh = o.e.offsetHeight || 16);
+      var w = o.e.offsetWidth || Math.min(132, 7.2 * (o.e.textContent || "").length);
+      var h = o.e.offsetHeight || 18;
+      if (w < 8) w = 72;
+      if (h < 8) h = 16;
       var x0 = item.x - w / 2;
       var y0 = item.y;
+      var spots = [[0, 0], [0, 1], [0, -1], [1, 0], [-1, 0], [1, 1], [-1, 1], [1, -1], [-1, -1], [0, 2], [0, -2]];
       var placed = false;
-      for (var k = 0; k < 11; k++) {
-        var dir = k === 0 ? 0 : (k % 2 ? 1 : -1) * Math.ceil(k / 2);
-        var yy = y0 + dir * (h + 3);
-        var xx = x0 + (k > 6 ? (k % 2 ? 28 : -28) : 0);
-        if (!free(xx, yy, w, h)) continue;
+      for (var k = 0; k < spots.length; k++) {
+        var xx = x0 + spots[k][0] * (w * 0.62);
+        var yy = y0 + spots[k][1] * (h + pad);
+        if (!free(xx, yy, w, h) || hits(xx, yy, w, h)) continue;
         boxes.push({ x: xx, y: yy, w: w, h: h });
         o.e.style.transform = "translate(" + xx.toFixed(1) + "px," + yy.toFixed(1) + "px)";
         placed = true;
         break;
       }
-      if (!placed && item.force) {
-        o.e.style.transform = "translate(" + x0.toFixed(1) + "px," + y0.toFixed(1) + "px)";
-      } else if (!placed) {
-        o.e.style.display = "none";
+      if (!placed) o.e.style.display = "none";
+    });
+    var kept = [];
+    var live = overlays.filter(function (o) { return o.e.style.display !== "none"; });
+    live.sort(function (a, b) {
+      var pa = (a.n.id === secili || a.n.id === hover) ? 200 : a.n._kind === "yildiz" ? 100 : (kids[a.n.id] && kids[a.n.id].length) ? 90 : a.n.icon ? 80 : 40;
+      var pb = (b.n.id === secili || b.n.id === hover) ? 200 : b.n._kind === "yildiz" ? 100 : (kids[b.n.id] && kids[b.n.id].length) ? 90 : b.n.icon ? 80 : 40;
+      return pb - pa;
+    });
+    live.forEach(function (o) {
+      var r = o.e.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2) { o.e.style.display = "none"; return; }
+      var hit = false;
+      for (var i = 0; i < kept.length; i++) {
+        var k = kept[i];
+        if (r.left < k.right + 2 && r.right + 2 > k.left && r.top < k.bottom + 2 && r.bottom + 2 > k.top) { hit = true; break; }
       }
+      if (hit) o.e.style.display = "none";
+      else kept.push(r);
     });
   }
 
@@ -965,7 +991,7 @@ function basla(D) {
       if (!p) return false;
       var half = Math.min(78, 28 + list[i].ad.length * 2.4);
       if (p.x - half < lim.left || p.x + half > lim.right) return false;
-      if (p.y - 18 < lim.top || p.y + 36 > lim.bottom) return false;
+      if (p.y - 20 < lim.top || p.y + 46 > lim.bottom) return false;
     }
     return true;
   }
@@ -984,6 +1010,7 @@ function basla(D) {
     }
     nodesFit(best);
     controls.update();
+    fitDist = camera.position.distanceTo(controls.target);
   }
 
   function setView(v) {
